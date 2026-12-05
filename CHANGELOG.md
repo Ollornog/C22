@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Comments, tests and notes no longer name private infrastructure (a host or a private tool); wording is neutral. No behaviour change.
 - Explorer tables: a `data-href` on a row or a merged cell opens only a target on the page's own origin (relative paths
   included). A `javascript:` or `data:` URL, another site or a protocol-relative `//host` opens nothing; before, a
   double click ran a `javascript:` target as script (CodeQL `js/xss-through-dom`, also in every app that embeds
@@ -1812,7 +1813,7 @@ together with the superseded predecessor decision, rather than letting it quietl
 - Beim `showModal()` hob der Browser Dialog + `::backdrop` aus `display:none` in den Top Layer
   und startete **im selben Frame** die Eintritts-Transition — Layer-Aufbau, Erst-Rasterung und
   Animationsstart kollidierten, der Einstieg ruckelte (der „warme" Exit lief glatt; PO-Befund
-  an #23/#25, Recherche mit Quellen im Tower-Kontext). c22.js patcht `showModal` für
+  an #23/#25, Recherche mit Quellen). c22.js patcht `showModal` für
   `.dialog`/`.alert-dialog`/`.drawer` nach dem Muster von Material Components/Headless UI:
   ein per Doppel-`requestAnimationFrame` gehaltener Startzustand (`c22-open-hold`,
   `components.css`, `opacity: .001` — Deckkraft 0 dürfte der Browser beim Malen überspringen
