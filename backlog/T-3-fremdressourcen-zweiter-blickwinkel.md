@@ -18,7 +18,7 @@ Die **Quelltext-Seite** ist erledigt (Kit 0.18.0, `pruefe_keine_fremdressourcen`
 Laufzeit zusammenbaut. Die Regel verlangt ausdrücklich **beide** Blickwinkel:
 
 > Der Quelltext sieht nicht, was JavaScript zusammenbaut; die laufende Seite sieht nicht, was auf
-> einer anderen Route steht. — `context/fremdressourcen.md` auf dem Tower
+> einer anderen Route steht. — interne Regel zu Fremdressourcen
 
 ## Aufgabe
 

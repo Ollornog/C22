@@ -18,7 +18,7 @@ verlangt, dass Copyright-Hinweis und Lizenztext mit jeder Kopie der Schrift weit
 werden. Im Repo gibt es dazu keine Datei (Suche nach „OFL"/„Open Font License" über das Repo:
 kein Treffer, gemessen 2026-09-27).
 
-Jede App, die C22 vendort (FleetCommander, paperlaiss), gibt die Schrift damit ohne Lizenz
+Jede App, die C22 vendort (zum Beispiel paperlaiss), gibt die Schrift damit ohne Lizenz
 weiter. paperlaiss legt den Text deshalb selbst daneben (`panel/static/c22/fonts/OFL.txt`,
 Quelle: `LICENSE.txt` im Repo `rsms/inter`) — das ist ein Sonderweg.
 
