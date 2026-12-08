@@ -6,6 +6,15 @@
 # Sicherheits-Updates für Abhängigkeiten laufen getrennt davon über den Repo-Schalter
 # (Dependabot security updates) und brauchen keine Konfiguration.
 version: 2
+# PyPI declared as the ONE Python index: dependabot-core builds the hash-lookup index list from every job credential, the
+# always-present git_source credential becomes a blank URL, and hashin then fails with `unknown url type` on releases
+# that ship fewer files than the old one. Upstream: dependabot/dependabot-core#12260, fix PR #16945 (open). Once it is
+# released, this block and the `registries:` lines below go again.
+registries:
+  pypi:
+    type: python-index
+    url: https://pypi.org/simple
+    replaces-base: true
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -36,6 +45,7 @@ updates:
   # obwohl die Untergrenze verwundbar sein kann. Dagegen hilft nur ein Lauf gegen die
   # niedrigste auflösbare Version, nicht diese Datei.
   - package-ecosystem: pip
+    registries: [pypi]  # see `registries:` at the top
     directory: /
     # Wartezeit vor Versions-Updates (PO 2026-09-28), gilt nicht für Sicherheits-Updates.
     cooldown:
@@ -53,6 +63,7 @@ updates:
   # Die gehashte Werkzeugliste des Schwachstellen-Tors (.github/workflows/audit.yml). Ohne den
   # Eintrag würde der Pin des Prüfwerkzeugs still veralten.
   - package-ecosystem: pip
+    registries: [pypi]  # see `registries:` at the top
     directory: /.github/audit
     cooldown:
       default-days: 3

@@ -94,7 +94,7 @@ adressen = hygiene.pruefe_adressen(str(ROOT), DATEIEN, POLICY,
                                                        # Die eigene Projektseite (GitHub Pages) und
                                                        # die Stellen, auf die ihr Impressum verweist.
                                                        r"[a-z0-9-]+\.github\.io", r"docs\.github\.com",
-                                                       r"lucide\.dev"])
+                                                       r"lucide\.dev", r"pypi\.org"])
 # Vendored Basecoat (c22/vendor/) ist Upstream verbatim — es darf seine eigenen Ökosystem-Domains
 # (tailwindcss.com) nennen; die Beispieladress-Regel gilt nur für UNSEREN Code.
 adressen = [a for a in adressen if not a.startswith("c22/vendor/")]
