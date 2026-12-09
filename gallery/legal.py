@@ -26,7 +26,7 @@ BETREIBER = {
     "strasse": "Hebbelstraße 22",
     "ort": "23843 Bad Oldesloe",
     "land": "Deutschland",
-    "email": "admin@ollornog.de",
+    "email": "mail@ollornog.de",
 }
 SITE_URL = "ollornog.github.io/C22"
 REPO_URL = "https://github.com/Ollornog/C22"
