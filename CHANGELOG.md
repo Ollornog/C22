@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- ci: Dependabot pip jobs work again. The `registries:` block (PyPI as the only Python index) is removed: any
+  configured registry switches on `reject-external-code`, and dependabot-core's pip file parser then aborts every
+  job with `unexpected_external_code`, so no pip update PR was opened. Guard against dependabot-core#12260 dropped.
 - Live preview: a heading in `.editor` has the room it has in `.typeset` (1.8 × `--flow` above it, half a `--flow`
   below h2 to h4): a transparent border above its line (CodeMirror's unlayered line padding would outrank a padding), the
   blank line before it without height, also with an empty `[data-block]` wrapper between. UnderDoc's bridge goes.
