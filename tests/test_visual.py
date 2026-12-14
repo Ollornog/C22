@@ -1950,6 +1950,27 @@ def dmb_bausteine(r: Report, b: Browser, basis: str) -> None:
             z.get("loading", {}).get("busy") == "true" and z.get("error", {}).get("alarm") and z.get("error", {}).get("knopf"), str(z))
 
 
+GEFAHRENBEREICH = """(() => {
+  const feld = document.getElementById('c22-dz-a-feld'), knopf = feld.form.querySelector('button[type=submit]');
+  const tippe = v => { feld.value = v; feld.dispatchEvent(new Event('input', { bubbles: true })); return knopf.disabled; };
+  const leer = knopf.disabled, falsch = tippe('DOK-104'), klein = tippe('dok-1042'), richtig = tippe('DOK-1042'), wieder = tippe('DOK-10423');
+  const rahmen = getComputedStyle(feld.form);
+  return { leer, falsch, klein, richtig, wieder, muster: new RegExp('^(?:' + feld.pattern + ')$').test('DOK-1042') && feld.required,
+           rahmen: rahmen.boxShadow + ' | ' + rahmen.borderColor };
+})()"""
+
+
+def gefahrenbereich(r: Report, b: Browser, basis: str) -> None:
+    """T-16 (UnderDoc): the destructive button of a danger zone works only once the typed value matches exactly."""
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/blocks.html?pack=vega&theme=light&lang=de")
+    w = s.js(GEFAHRENBEREICH)
+    s.sende("Page.close")
+    r.check("Gefahrenbereich: Knopf aus bei leerem, falschem, klein geschriebenem und zu langem Wert, an beim genauen Wert",
+            w["leer"] and w["falsch"] and w["klein"] and not w["richtig"] and w["wieder"], str(w))
+    r.check("Gefahrenbereich: ohne JavaScript hält pattern + required den Wert fest", w["muster"], str(w))
+
+
 TOKEN_WERTE = """(async () => {
   const namen = new Set();
   const sammle = regeln => { for (const x of regeln) {
@@ -2032,6 +2053,7 @@ def main() -> int:
                     token_dateien(r, b, basis)
                     sidebar_baum(r, b, basis)
                     dmb_bausteine(r, b, basis)
+                    gefahrenbereich(r, b, basis)
         except BrowserFehler as fehler:
             r.check("Browser läuft durch", False, str(fehler))
         finally:

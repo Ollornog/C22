@@ -113,6 +113,11 @@
   .card[data-variant="elevated"] {
     @apply shadow-lg;
   }
+  /* A danger zone (blocks/data-entry/danger-zone.html): the card's frame in the destructive role. The frame is ring or
+     border depending on the pack, so both take the colour; the surface stays the card's, the text stays readable. */
+  .card[data-variant="destructive"] {
+    @apply ring-destructive/60 border-destructive/60;
+  }
 
   /* Accordion executions beyond the default (borderless divider list) */
   /* Bordered: gerahmte Box, Trennlinien innen (Basecoat setzt not-last:border-b) */

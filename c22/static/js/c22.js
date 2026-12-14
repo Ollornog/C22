@@ -2746,6 +2746,21 @@
     });
   }
 
+  // ---- Typed confirmation (input[data-confirm-value], danger zone) -------------------------
+  // Every submit button of the field's form stays disabled until the field holds exactly the value. Only a convenience:
+  // without JavaScript pattern + required stop a wrong value in the browser, and the server checks it in any case.
+  function wireConfirmValue(field) {
+    if (field.dataset.c22ConfirmWired || !field.form) return;
+    field.dataset.c22ConfirmWired = '1';
+    var buttons = [].slice.call(field.form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]'));
+    var update = function () {
+      var ok = field.value === field.getAttribute('data-confirm-value');
+      buttons.forEach(function (b) { b.disabled = !ok; });
+    };
+    field.addEventListener('input', update);
+    update();
+  }
+
   // ---- Inline-editierbare Tabelle (PO) --------------------------------------
   // Markup: [data-edit-table] auf dem .table-container. Alle tbody-Zellen ohne
   // [data-noedit] werden contenteditable (plaintext-only — kein eingeschlepptes
@@ -3086,6 +3101,7 @@
     (root || document).querySelectorAll('[data-scroll-fade]').forEach(wireScrollFade);
     (root || document).querySelectorAll('[data-nav-select]').forEach(wireNavSelect);
     if ((root || document).querySelector('li[data-tree]')) wireSidebarTree();
+    (root || document).querySelectorAll('input[data-confirm-value]').forEach(wireConfirmValue);
     (root || document).querySelectorAll('[data-edit-table]').forEach(wireEditTable);
     (root || document).querySelectorAll('[data-char-count]').forEach(wireCharCount);
     (root || document).querySelectorAll('[data-copy]').forEach(wireCopy);
