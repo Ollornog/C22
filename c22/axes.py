@@ -85,6 +85,22 @@ ABGELEITETE_TOKENS: tuple[str, ...] = tuple(t for a in ACHSEN for t in a.abgelei
 ALLE_TOKENS: tuple[str, ...] = PFLICHT_TOKENS + ABGELEITETE_TOKENS
 
 
+# Phase B (T-26): colour and form combine freely. The colour axes are what a colour set carries; everything else of a
+# pack is its form. A brand pack (spica, ankaa) yields a colour layer c22-color-<pack>.css with exactly these tokens,
+# which any form pack can wear (scripts/token_file.py --colors).
+FARB_ACHSEN: tuple[str, ...] = ("base-color", "accent", "status", "chart", "menu", "menu-accent")
+# Colour tokens outside the axis registry: tokens.css derives them from the roles, a brand pack may tune them. A token
+# a pack sets that is neither in the registry nor here stops the build of the colour layer: classify it first.
+FARB_ZUSATZ: tuple[str, ...] = ("--selection", "--selection-foreground", "--tab-marker",
+                                "--table-level-1", "--table-level-2", "--table-level-3", "--table-level-4")
+
+
+def ist_farbe(token: str) -> bool:
+    """Does this token belong to the colour of a pack (and not to its form)?"""
+    a = achse_von(token)
+    return token in FARB_ZUSATZ or (a is not None and a.name in FARB_ACHSEN)
+
+
 def achse_von(token: str) -> Achse | None:
     """Which axis does this token belong to?"""
     for a in ACHSEN:

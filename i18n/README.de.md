@@ -61,6 +61,11 @@ Das Aussehen ist die geteilte Quelle der Wahrheit: Designfragen werden **in C22*
 Components) und von den Apps übernommen — nicht je App hart codiert. Andere Stacks nehmen das HTML der
 Partials und das kompilierte CSS direkt.
 
+**Beliebige Farben auf beliebiger Form:** die Marken-Packs gibt es auch als Farbschicht, `c22-color-<pack>.css`. Nach
+einem beliebigen kompilierten Pack geladen (`c22-lyra.css`, dann `c22-color-ankaa.css`), trägt dieses Pack die Farben auf
+seiner eigenen Form. Die Galerie zeigt jede Kombination über den Schalter „Farben“. Einzelheiten:
+[docs/theming.md](../docs/theming.md#colour-sets).
+
 **Nur die Werte, für eine Seite, die C22 nicht gehört** (die Anmeldeseite eines Auth-Gateways, ein fremdes Werkzeug):
 neben jedes kompilierte Pack `c22-<pack>.css` schreibt der Bau `c22-tokens-<pack>.css` (etwa 12 KB). Darin stehen nur
 die Custom Properties an der Wurzel (hell) und an `html.dark` (dunkel) und die eingebettete Inter — keine Klassen, kein

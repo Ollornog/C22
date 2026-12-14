@@ -334,4 +334,27 @@ ungelesen = sorted(t for t in vorgaben if f"var({t})" not in KOMPONENTEN_CSS and
                    and f"'{t}'" not in C22_JS)
 r.check(f"jedes Form-Token eines Bausteins wird gelesen ({len(vorgaben)} Tokens)", not ungelesen, ", ".join(ungelesen))
 
+# ── E: Farbe und Form frei kombinierbar (T-26, Phase B) ───────────────────────
+# Die Farbsätze stehen zweimal (Build-Skript baut die Schichten, die Galerie bietet sie an) — beide gleich, und genau
+# die Packs mit eigenen Flächen oder eigenem Akzent sind Farbsätze. Ein Marken-Pack ohne Farbschicht wäre im Schalter
+# nicht wählbar; ein Eintrag ohne Farben bräche den Bau.
+sys.path.insert(0, str(ROOT))
+from c22 import axes as _axes  # noqa: E402
+
+m = re.search(r"^COLORS=\(([^)]+)\)", (ROOT / "scripts" / "build-gallery.sh").read_text(encoding="utf-8"), re.M)
+farben_bau = m.group(1).split() if m else []
+farben_galerie = re.findall(r'\("([a-z]+)", "[^"]+"\)', re.search(
+    r"^COLORS = \[(.*?)\]$", (ROOT / "gallery" / "build.py").read_text(encoding="utf-8"), re.M | re.S).group(1))
+# A colour set brings its own surfaces or accent; a layout pack that only maps the sidebar accent onto the base roles
+# (underdoc: --sidebar-accent: var(--accent)) is no colour set.
+farb_packs = sorted(p for p in PACKS if any(
+    (a := _axes.achse_von(t)) is not None and a.name in ("base-color", "accent")
+    for t in gesetzte_tokens((PACK_DIR / f"{p}.css").read_text(encoding="utf-8"))))
+r.check(f"Farbsätze: Build, Galerie und Packs mit eigenen Farben stimmen überein ({farb_packs})",
+        sorted(farben_bau) == sorted(farben_galerie) == farb_packs, f"bau {farben_bau} galerie {farben_galerie}")
+fremd = [t for t in _axes.FARB_ZUSATZ if t not in BASIS]
+r.check("FARB_ZUSATZ nennt nur Tokens, die tokens.css/base.css vorgeben", not fremd, ", ".join(fremd))
+unbekannt = [a for a in _axes.FARB_ACHSEN if a not in {x.name for x in _axes.ACHSEN}]
+r.check("FARB_ACHSEN nennt nur Achsen des Registers", not unbekannt, ", ".join(unbekannt))
+
 sys.exit(r.done())

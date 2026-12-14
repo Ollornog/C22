@@ -61,7 +61,10 @@ PACKS = ("vega", "spica", "ankaa", "nova", "maia", "lyra", "mira", "luma", "sera
 # Sections a layout pack reshapes (ADR-2) are compared in that pack as well, next to the vega images:
 # reference <page>--<section>@<pack>.png. Without the pack the block must look like the rest of vega,
 # with it like the app it was made for — both are pinned.
-PACK_ABSCHNITTE = {"underdoc": {"blocks": ("navigation-document-workspace", "navigation-workspace-editing", "navigation-workspace-more", "navigation-workspace-views")}}
+PACK_ABSCHNITTE = {"underdoc": {"blocks": ("navigation-document-workspace", "navigation-workspace-editing", "navigation-workspace-more", "navigation-workspace-views")},
+                   # A form pack wearing a brand pack's colours (T-26): "<pack>+<colour>" sets ?pack= and ?color=.
+                   "lyra+ankaa": {"blocks": ("full-page-dashboard", "data-entry-widget-card")},
+                   "maia+spica": {"blocks": ("full-page-dashboard",)}}
 
 # Time and chance stand still, so a calendar or a clock looks the same on every run.
 FEST = """
@@ -237,7 +240,8 @@ def bilder(r: Report, b: Browser, basis: str, erneuern: bool, ablage: Path) -> N
         laeufe = [(seite, "vega", None) for seite in SEITEN] + [
             (seite, pack, kennungen) for pack, je_seite in PACK_ABSCHNITTE.items() for seite, kennungen in je_seite.items()]
         for seite, pack, nur in laeufe:
-            lade_ausgerollt(s, f"{basis}/{seite}.html?pack={pack}&theme={theme}&lang=de")
+            form, _, farbe = pack.partition("+")
+            lade_ausgerollt(s, f"{basis}/{seite}.html?pack={form}&color={farbe}&theme={theme}&lang=de")
             vorhanden = abschnitte(s)
             if nur is not None:
                 fehlend += [f"{seite}--{k}@{pack} (Abschnitt fehlt)" for k in nur if k not in vorhanden]
@@ -1971,6 +1975,47 @@ def gefahrenbereich(r: Report, b: Browser, basis: str) -> None:
     r.check("Gefahrenbereich: ohne JavaScript hält pattern + required den Wert fest", w["muster"], str(w))
 
 
+FARBE_UND_FORM = """(() => {
+  const st = getComputedStyle(document.documentElement);
+  // Colours are compared as the browser resolves them (the layer is written as in its source, the pack minified).
+  const probe = document.body.appendChild(document.createElement('i'));
+  const farbe = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
+  const lies = () => Object.fromEntries(['--primary', '--background', '--sidebar', '--chart-1', '--radius', '--icon-stroke', '--shadow-sm']
+    .map(n => [n, n.startsWith('--radius') || n.startsWith('--icon') || n.startsWith('--shadow')
+      ? getComputedStyle(document.documentElement).getPropertyValue(n).trim() : farbe(n)]));
+  const hell = lies();
+  document.documentElement.classList.add('dark');
+  const dunkel = lies();
+  document.documentElement.classList.remove('dark');
+  const wahl = document.querySelector('select[onchange^="c22SetColor"]').value;
+  return { hell, dunkel, wahl };
+})()"""
+
+
+def farbe_und_form(r: Report, b: Browser, basis: str) -> None:
+    """T-26: a colour set from a brand pack worn by another pack's form — the colours are the brand's, the form stays."""
+    def miss(query: str) -> dict:
+        s = b.seite(1280, 900)
+        s.geh(f"{basis}/components.html?{query}&theme=light&lang=de")
+        w = s.js(FARBE_UND_FORM)
+        s.sende("Page.close")
+        return w
+    # "ohne" right after the combination: the colour chosen there is remembered, and a link that names only the pack
+    # must still mean the pack's own colours.
+    kombi, ohne, form, marke = (miss("pack=lyra&color=ankaa"), miss("pack=lyra"), miss("pack=lyra&color="),
+                                miss("pack=ankaa&color="))
+    farben = ("--primary", "--background", "--sidebar", "--chart-1")
+    formen = ("--radius", "--icon-stroke", "--shadow-sm")
+    r.check("Farbe × Form: lyra mit ankaa-Farben trägt die Farben von ankaa, hell und dunkel",
+            all(kombi[m][n] == marke[m][n] for m in ("hell", "dunkel") for n in farben) and kombi["hell"]["--primary"] != form["hell"]["--primary"],
+            f"kombi {kombi['hell']} / ankaa {marke['hell']}")
+    r.check("Farbe × Form: die Form bleibt die von lyra (Radius, Strich, Schatten)",
+            all(kombi["hell"][n] == form["hell"][n] for n in formen) and kombi["hell"]["--radius"] != marke["hell"]["--radius"],
+            f"kombi {kombi['hell']} / lyra {form['hell']}")
+    r.check("Farbe × Form: ohne Farbwahl gelten die Farben des Packs, der Schalter steht auf Pack",
+            ohne == form and form["wahl"] == "" and kombi["wahl"] == "ankaa", f"{ohne['wahl']!r} / {kombi['wahl']!r}")
+
+
 TOKEN_WERTE = """(async () => {
   const namen = new Set();
   const sammle = regeln => { for (const x of regeln) {
@@ -2051,6 +2096,7 @@ def main() -> int:
                     luecken_sechs(r, b, basis)
                     ziel_eigener_ursprung(r, b, basis)
                     token_dateien(r, b, basis)
+                    farbe_und_form(r, b, basis)
                     sidebar_baum(r, b, basis)
                     dmb_bausteine(r, b, basis)
                     gefahrenbereich(r, b, basis)

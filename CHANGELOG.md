@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Colour and form combine freely (T-26, theming phase B): every brand pack also builds a colour layer
+  `c22-color-<pack>.css` (only the colour axes, light and dark; `scripts/token_file.py --colors`), wearable over any
+  pack's form. The gallery has a "Colours" switch (`?color=`). `c22/axes.py` names the colour axes and the colour
+  tokens outside the registry; an unclassified token stops the build. Browser check (lyra with ankaa's colours: the
+  colours are ankaa's, light and dark, the form stays lyra's), reference images of two combinations, mutations red.
+
 - Danger zone with typed confirmation (T-16, from UnderDoc): `form.card[data-variant="destructive"]` with a field
   `input[data-confirm-value]`; c22.js keeps the submit button disabled until the value matches exactly, `pattern` +
   `required` hold it without JavaScript. Browser check (empty, wrong, lower case, too long, exact); mutation red.

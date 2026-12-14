@@ -75,4 +75,10 @@ for pack in "${PACKS[@]}"; do
   # C22 does not own (an auth gateway's login page), where the pack's global classes would collide.
   python3 scripts/token_file.py "c22/static/css/c22-$pack.css"
 done
-echo "Galerie-Seiten + ${#PACKS[@]} Pack-CSS (+ Token-Dateien) gebaut"
+# Colour layers (T-26, phase B): the colour half of every brand pack, wearable over any form pack. Which packs are colour
+# sets: the gallery's colour switch (COLORS in gallery/build.py) — tests/test_axes.py keeps both lists equal.
+COLORS=(spica ankaa)
+for color in "${COLORS[@]}"; do
+  python3 scripts/token_file.py --colors "c22/static/css/packs/$color.css"
+done
+echo "Galerie-Seiten + ${#PACKS[@]} Pack-CSS (+ Token-Dateien, ${#COLORS[@]} Farbschichten) gebaut"

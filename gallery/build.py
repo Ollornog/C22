@@ -456,6 +456,12 @@ PACKS = [
 ]
 
 
+# Colour sets (T-26, phase B): the colour half of the brand packs, wearable over any pack's form. "" = the pack's own
+# colours. scripts/build-gallery.sh builds c22-color-<key>.css for exactly these (COLORS there; tests/test_axes.py
+# keeps the two lists equal).
+COLORS = [("spica", "Spica"), ("ankaa", "Ankaa")]
+
+
 def v(rel: str) -> int:
     """Cache-Buster: mtime als ?v= macht jede geänderte Datei zu einer neuen URL.
     Fehlt die Datei noch (erster Lauf: Seiten entstehen VOR den Pack-CSS), zählt 0 —
@@ -485,6 +491,11 @@ def page_shell(active: str, titel_schluessel: str, toc_html: str, main_html: str
         f'{"" if i == 0 else " disabled"}>'
         for i, (k, _, _) in enumerate(PACKS))
     pack_options = "".join(f'<option value="{k}">{lbl}</option>' for k, lbl, _ in PACKS)
+    # After the pack links: a colour layer is plain :root/.dark tokens and wins over the pack by coming later.
+    color_links = "".join(
+        f'<link rel="stylesheet" data-color="{k}" href="{ASSETS}c22/static/css/c22-color-{k}.css?v={v(f"css/c22-color-{k}.css")}" disabled>'
+        for k, _ in COLORS)
+    color_options = '<option value="">Pack</option>' + "".join(f'<option value="{k}">{lbl}</option>' for k, lbl in COLORS)
     pack_attrs_js = json.dumps({k: attrs for k, _, attrs in PACKS}, ensure_ascii=False)
     seiten_nav = "".join(
         (f'<a href="{datei}" aria-current="page" class="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground">{label}</a>'
@@ -506,6 +517,7 @@ def page_shell(active: str, titel_schluessel: str, toc_html: str, main_html: str
 <title>{html.escape(titel_de)}</title>
 <link rel="icon" type="image/png" href="{ASSETS}docs/logo.png">
 {pack_links}
+{color_links}
 <style>{i18n.LANG_CSS}</style>
 <script src="{ASSETS}c22/static/js/basecoat.all.min.js?v={v("js/basecoat.all.min.js")}" defer></script>
 <script src="{ASSETS}c22/static/js/icons.js?v={v("js/icons.js")}" defer></script>
@@ -525,6 +537,8 @@ def page_shell(active: str, titel_schluessel: str, toc_html: str, main_html: str
     <label class="flex items-center gap-2"><span class="text-muted-foreground">{t("pack")}</span>
       <select class="select w-32" onchange="c22SetPack(this.value)">{pack_options}</select></label>
     <span id="c22-pack-attrs" class="flex flex-wrap items-center gap-1">{_pack_badges(PACKS[0][2])}</span>
+    <label class="flex items-center gap-2"><span class="text-muted-foreground">{t("colors")}</span>
+      <select class="select w-32" onchange="c22SetColor(this.value)">{color_options}</select></label>
     {i18n.pille_sprache()}
     {i18n.pille_theme()}
   </div>
@@ -563,6 +577,23 @@ function c22SetPack(name) {{
   c22RenderPackAttrs(name);
   try {{ localStorage.setItem('c22-pack', name); }} catch (e) {{}}
 }}
+// Colour set over the pack's form (T-26): "" = the pack's own colours.
+function c22SetColor(name) {{
+  document.querySelectorAll('link[data-color]').forEach(function (l) {{
+    l.disabled = (l.dataset.color !== name);
+  }});
+  try {{ localStorage.setItem('c22-color', name); }} catch (e) {{}}
+}}
+(function () {{
+  // A link that names the pack names the whole state: without ?color= it means the pack's own colours. The remembered
+  // choice only fills in when the address says nothing (else a deep link would look different per visitor).
+  var q = new URLSearchParams(location.search), c = q.get('color');
+  try {{ if (c === null && !q.has('pack')) c = localStorage.getItem('c22-color'); }} catch (e) {{}}
+  c = c || '';
+  c22SetColor(c);
+  var s = document.querySelector('select[onchange^="c22SetColor"]');
+  if (s) s.value = c;
+}})();
 (function () {{
   var p = new URLSearchParams(location.search).get('pack');
   try {{ p = p || localStorage.getItem('c22-pack'); }} catch (e) {{}}

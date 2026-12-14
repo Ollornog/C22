@@ -79,4 +79,22 @@ for datei in sorted((ROOT / "c22" / "static" / "css").glob("c22-tokens-*.css")):
     r.check(f"{datei.name}: under 40 KB, root selectors and @font-face only",
             len(text) < 40_000 and "{" in text and ".card" not in text and ".btn" not in text, f"{len(text)} bytes")
 
+# The colour layer of a brand pack (T-26): only the colour axes, light and dark; form tokens stay out.
+QUELLE = (":root {\n  --radius: 0.25rem; /* form */\n  --primary: oklch(0.5 0.1 40);\n  --sidebar: oklch(1 0 0);\n"
+          "  --selection: oklch(0.8 0.05 50);\n  --shadow-sm: none;\n  --icon-stroke: 1.75;\n}\n"
+          ".dark {\n  --primary: oklch(0.7 0.1 40);\n  --background: oklch(0.2 0 0);\n}\n")
+farbe = tf.color_layer_css(QUELLE, "probe")
+r.check("Farbschicht: Farb-Achsen und FARB_ZUSATZ bleiben, hell und dunkel",
+        all(x in farbe for x in ("--primary: oklch(0.5 0.1 40)", "--sidebar: oklch(1 0 0)", "--selection:",
+                                 "--primary: oklch(0.7 0.1 40)", ".dark {", ":root {")), farbe)
+r.check("Farbschicht: Form-Tokens (Radius, Schatten, Strich) bleiben draußen",
+        not any(x in farbe for x in ("--radius", "--shadow-sm", "--icon-stroke")), farbe)
+for quelle, was in ((":root { --primary: red; --neu-ding: 1px; }", "ein Token, das keine Achse kennt"),
+                    (":root { --radius: 0; }", "ein Pack ohne Farben")):
+    try:
+        tf.color_layer_css(quelle, "probe")
+        r.check(f"Farbschicht: {was} hält den Bau an", False)
+    except ValueError:
+        r.check(f"Farbschicht: {was} hält den Bau an", True)
+
 sys.exit(r.done())
