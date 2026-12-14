@@ -29,6 +29,7 @@ TEXTE: dict[str, tuple[str, str]] = {
     "used_by": ("genutzt von:", "used by:"),
     "code": ("Code", "Code"),
     "pack": ("Pack", "Pack"),
+    "colors": ("Farben", "Colours"),
     "not_built": ("— noch nicht gebaut —", "— not built yet —"),
     "empty": ("— noch keine Inhalte —", "— nothing here yet —"),
     "empty_cat": ("— noch keine Blocks in dieser Kategorie —", "— no blocks in this category yet —"),

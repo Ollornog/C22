@@ -169,6 +169,25 @@ The C22 additions live in [`tokens.css`](../c22/static/css/tokens.css) — vega/
 `--destructive`, so C22 adds the full traffic-light set plus the theme-independent overlay-control tokens
 (the one sanctioned "fixed colour" case from `CLAUDE.md`, expressed as tokens).
 
+<a id="colour-sets"></a>
+### Colour sets: any colours on any form (phase B)
+
+No vendored style pack and no form pack sets a colour token; colour comes from `base.css` + `tokens.css` and from the
+brand packs (`spica`, `ankaa`). So colour and form are separate already, and the build makes them freely combinable:
+
+- `c22/axes.py` names the colour axes (`FARB_ACHSEN`: base-color, accent, status, chart, menu, menu-accent) and the
+  colour tokens outside the registry (`FARB_ZUSATZ`: selection, tab marker, table levels). Everything else is form.
+- `scripts/build-gallery.sh` writes for every brand pack a **colour layer** `c22-color-<pack>.css`
+  (`scripts/token_file.py --colors packs/<pack>.css`): only its colour tokens, light on `:root`, dark on `.dark`. A token
+  the pack sets that no axis and no colour list knows stops the build — classify it first.
+- Loaded **after** any compiled pack, the layer wins by order and that pack wears these colours on its own form: lyra's
+  square corners in ankaa's warm grey and orange. Derived tokens (`--selection`, the table levels …) follow by `var()`.
+- The gallery has a second switch "Farben/Colours" (`?color=spica`, remembered like the pack); "Pack" means the pack's
+  own colours. Which packs are colour sets is the list `COLORS` in the build script and in `gallery/build.py`;
+  `tests/test_axes.py` keeps both equal to the packs that bring their own surfaces or accent.
+
+An app takes a combination by loading two files: `c22-<form>.css`, then `c22-color-<colours>.css`.
+
 <a id="token-file-per-pack"></a>
 ### Token file per pack (for pages C22 does not own)
 
@@ -323,7 +342,7 @@ Phase C — the point of Phases A/B is only to make the token seams exist.
 | Phase | When | Scope |
 |-------|------|-------|
 | **A** | now (this branch) | add `--font-heading` + `--font-weight-heading`; expose the typography scale as `--text-*` tokens; migrate `--chart-1…5` to oklch; wire the `--spacing` **density** override, `--shadow-*` **elevation** tokens, **motion** vars + reduced-motion seam, `--icon-stroke` and **vendor the Phosphor weight subset**; add the z-index ladder |
-| **B** | a later chapter | lift **base color** and **accent** out of the monolithic packs into their own axes |
+| **B** | done 2026-12-14 (T-26) | colour and form combine freely: see [Colour sets](#colour-sets) |
 | **C** | a later chapter | build the generator itself + the **icon-library** *switch* axis |
 
 ## Open points (from the research, kept honest)

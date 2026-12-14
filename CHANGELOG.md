@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sign-in and sign-up blocks for an auth gateway (T-23, modelled on TinySesam): all ways (password, passkey, a provider,
+  one-time code, approval on another device), the states error / loading / locked / success in words and with an icon,
+  sign-up closed and by invitation, forgot password (request, sent, new password). Labels, `autocomplete`,
+  `inputmode`, hints before the field via `aria-describedby`, errors via `aria-invalid`. The show-password button ships
+  `hidden` and c22.js shows it (no dead button without JavaScript). The error of the existing sign-in card got its
+  icon, its passkey button too. Browser check `anmeldung` over every sign-in/sign-up block; two mutations red.
+
+- Colour and form combine freely (T-26, theming phase B): every brand pack also builds a colour layer
+  `c22-color-<pack>.css` (only the colour axes, light and dark; `scripts/token_file.py --colors`), wearable over any
+  pack's form. The gallery has a "Colours" switch (`?color=`). `c22/axes.py` names the colour axes and the colour
+  tokens outside the registry; an unclassified token stops the build. Browser check (lyra with ankaa's colours: the
+  colours are ankaa's, light and dark, the form stays lyra's), reference images of two combinations, mutations red.
+
 - Danger zone with typed confirmation (T-16, from UnderDoc): `form.card[data-variant="destructive"]` with a field
   `input[data-confirm-value]`; c22.js keeps the submit button disabled until the value matches exactly, `pattern` +
   `required` hold it without JavaScript. Browser check (empty, wrong, lower case, too long, exact); mutation red.

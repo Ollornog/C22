@@ -1,7 +1,7 @@
 ---
 type: Task
 title: Prose container for rendered Markdown (elements without classes)
-status: offen
+status: verworfen
 id: T-27
 milestone: M-2
 points: 5
@@ -17,3 +17,7 @@ elements by descendant selectors (`.workspace-main > section > article > h2 …`
 (`.table` look), hr, img and links their canon look by descendant selectors, taken from `c22/typeset/prose.html`.
 Open point: CLAUDE.md says "no .prose-style wrapper class" — the variant extends `.typeset` rather than adding a class,
 but it is a change of that convention and wants an owner's yes.
+
+**Rejected (owner, 2026-12-14):** the rule "no .prose-style wrapper" stays. C22 styles semantic HTML through utilities per
+element; a container that styles plain elements by descendant selectors would be the second way the rule excludes.
+DashMyBoard styles its rendered Markdown itself (its own concern, like any app's content).

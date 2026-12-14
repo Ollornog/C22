@@ -1,7 +1,7 @@
 ---
 type: Task
 title: Continue pack decoupling, phase B
-status: offen
+status: erledigt
 id: T-26
 milestone: M-3
 created: '2026-11-22'
@@ -19,3 +19,8 @@ split each brand pack by the axes in `c22/axes.py` (base-color, accent, status, 
 the rest = form), build `c22-color-<name>.css` as a pure token layer (scripts/token_file.py can reuse its parser), and
 give the gallery a second switch "Farben". That is a visible change of the published gallery (a new switch, a new URL
 parameter) — wants an owner's yes before it is built.
+
+**Done (2026-12-14, owner's yes the same day):** colour layers `c22-color-<pack>.css` for the brand packs
+(`scripts/token_file.py --colors`, colour axes and `FARB_ZUSATZ` in `c22/axes.py`), loaded after any pack; gallery
+switch "Farben/Colours" (`?color=`). Docs: `docs/theming.md#colour-sets`. Tests: `tests/test_token_file.py`,
+`tests/test_axes.py` part E, browser check `farbe_und_form`, reference images `lyra+ankaa` and `maia+spica`.

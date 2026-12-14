@@ -60,6 +60,10 @@ The look is the shared source of truth: design questions are solved **in C22** (
 and adopted by the apps — not hard-coded per app. Other stacks take the partials' HTML and the
 compiled CSS directly.
 
+**Any colours on any form:** the brand packs also come as colour layers, `c22-color-<pack>.css`. Load one after any
+compiled pack (`c22-lyra.css`, then `c22-color-ankaa.css`) and that pack wears those colours on its own form. The gallery
+shows every combination with its "Colours" switch. Details: [docs/theming.md](docs/theming.md#colour-sets).
+
 **Only the values, for a page C22 does not own** (a login page of an auth gateway, a third-party tool): next to every
 compiled pack `c22-<pack>.css` the build writes `c22-tokens-<pack>.css` (about 12 KB). It holds only the custom
 properties on the root (light) and on `html.dark` (dark) plus the embedded Inter — no classes, no reset, so nothing

@@ -61,7 +61,12 @@ PACKS = ("vega", "spica", "ankaa", "nova", "maia", "lyra", "mira", "luma", "sera
 # Sections a layout pack reshapes (ADR-2) are compared in that pack as well, next to the vega images:
 # reference <page>--<section>@<pack>.png. Without the pack the block must look like the rest of vega,
 # with it like the app it was made for — both are pinned.
-PACK_ABSCHNITTE = {"underdoc": {"blocks": ("navigation-document-workspace", "navigation-workspace-editing", "navigation-workspace-more", "navigation-workspace-views")}}
+PACK_ABSCHNITTE = {"underdoc": {"blocks": ("navigation-document-workspace", "navigation-workspace-editing", "navigation-workspace-more", "navigation-workspace-views")},
+                   # A form pack wearing a brand pack's colours (T-26): "<pack>+<colour>" sets ?pack= and ?color=.
+                   # No "≤" or other glyph the embedded font lacks: its fallback differs per machine (2026-12-14, the
+                   # dashboard's "≤ 30 Tage" badge one pixel wider in the CI than here).
+                   "lyra+ankaa": {"blocks": ("data-entry-stat-tile", "data-entry-widget-card")},
+                   "maia+spica": {"blocks": ("full-page-dashboard",)}}
 
 # Time and chance stand still, so a calendar or a clock looks the same on every run.
 FEST = """
@@ -237,7 +242,8 @@ def bilder(r: Report, b: Browser, basis: str, erneuern: bool, ablage: Path) -> N
         laeufe = [(seite, "vega", None) for seite in SEITEN] + [
             (seite, pack, kennungen) for pack, je_seite in PACK_ABSCHNITTE.items() for seite, kennungen in je_seite.items()]
         for seite, pack, nur in laeufe:
-            lade_ausgerollt(s, f"{basis}/{seite}.html?pack={pack}&theme={theme}&lang=de")
+            form, _, farbe = pack.partition("+")
+            lade_ausgerollt(s, f"{basis}/{seite}.html?pack={form}&color={farbe}&theme={theme}&lang=de")
             vorhanden = abschnitte(s)
             if nur is not None:
                 fehlend += [f"{seite}--{k}@{pack} (Abschnitt fehlt)" for k in nur if k not in vorhanden]
@@ -1971,6 +1977,100 @@ def gefahrenbereich(r: Report, b: Browser, basis: str) -> None:
     r.check("Gefahrenbereich: ohne JavaScript hält pattern + required den Wert fest", w["muster"], str(w))
 
 
+FARBE_UND_FORM = """(() => {
+  const st = getComputedStyle(document.documentElement);
+  // Colours are compared as the browser resolves them (the layer is written as in its source, the pack minified).
+  const probe = document.body.appendChild(document.createElement('i'));
+  const farbe = n => { probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
+  const lies = () => Object.fromEntries(['--primary', '--background', '--sidebar', '--chart-1', '--radius', '--icon-stroke', '--shadow-sm']
+    .map(n => [n, n.startsWith('--radius') || n.startsWith('--icon') || n.startsWith('--shadow')
+      ? getComputedStyle(document.documentElement).getPropertyValue(n).trim() : farbe(n)]));
+  const hell = lies();
+  document.documentElement.classList.add('dark');
+  const dunkel = lies();
+  document.documentElement.classList.remove('dark');
+  const wahl = document.querySelector('select[onchange^="c22SetColor"]').value;
+  return { hell, dunkel, wahl };
+})()"""
+
+
+def farbe_und_form(r: Report, b: Browser, basis: str) -> None:
+    """T-26: a colour set from a brand pack worn by another pack's form — the colours are the brand's, the form stays."""
+    def miss(query: str) -> dict:
+        s = b.seite(1280, 900)
+        s.geh(f"{basis}/components.html?{query}&theme=light&lang=de")
+        w = s.js(FARBE_UND_FORM)
+        s.sende("Page.close")
+        return w
+    # "ohne" right after the combination: the colour chosen there is remembered, and a link that names only the pack
+    # must still mean the pack's own colours.
+    kombi, ohne, form, marke = (miss("pack=lyra&color=ankaa"), miss("pack=lyra"), miss("pack=lyra&color="),
+                                miss("pack=ankaa&color="))
+    farben = ("--primary", "--background", "--sidebar", "--chart-1")
+    formen = ("--radius", "--icon-stroke", "--shadow-sm")
+    r.check("Farbe × Form: lyra mit ankaa-Farben trägt die Farben von ankaa, hell und dunkel",
+            all(kombi[m][n] == marke[m][n] for m in ("hell", "dunkel") for n in farben) and kombi["hell"]["--primary"] != form["hell"]["--primary"],
+            f"kombi {kombi['hell']} / ankaa {marke['hell']}")
+    r.check("Farbe × Form: die Form bleibt die von lyra (Radius, Strich, Schatten)",
+            all(kombi["hell"][n] == form["hell"][n] for n in formen) and kombi["hell"]["--radius"] != marke["hell"]["--radius"],
+            f"kombi {kombi['hell']} / lyra {form['hell']}")
+    r.check("Farbe × Form: ohne Farbwahl gelten die Farben des Packs, der Schalter steht auf Pack",
+            ohne == form and form["wahl"] == "" and kombi["wahl"] == "ankaa", f"{ohne['wahl']!r} / {kombi['wahl']!r}")
+
+
+ANMELDUNG = """(() => {
+  const teile = [...document.querySelectorAll('section[id^="login-signup-"]')];
+  const felder = teile.flatMap(t => [...t.querySelectorAll('.c22-example input:not([type=hidden]):not([hidden])')]);
+  const ohneLabel = felder.filter(f => !f.labels?.length && !f.getAttribute('aria-label')).map(f => f.id || f.name);
+  const ac = f => f.getAttribute('autocomplete') || '';
+  const falsch = felder.filter(f => f.type === 'password' ? !['current-password', 'new-password'].includes(ac(f))
+    : f.name === 'username' ? ac(f) !== 'username'
+    : f.name === 'code' ? ac(f) !== 'one-time-code' || f.inputMode !== 'numeric'
+    // An e-mail that signs in is the user name (password managers pair it so); elsewhere it is an e-mail.
+    : f.type === 'email' ? !['email', 'username'].includes(ac(f)) : false).map(f => (f.id || f.name) + '=' + ac(f));
+  const verweise = teile.flatMap(t => [...t.querySelectorAll('[aria-describedby]')]).flatMap(e =>
+    e.getAttribute('aria-describedby').split(/\\s+/).filter(id => !(document.getElementById(id)?.textContent.trim())).map(id => e.id + '->' + id));
+  const ungueltig = teile.flatMap(t => [...t.querySelectorAll('[aria-invalid=true]')]).filter(e => !e.getAttribute('aria-describedby')).map(e => e.id);
+  const stil = teile.flatMap(t => [...t.querySelectorAll('.c22-example [style], .c22-example script, .c22-example [onclick], .c22-example [onsubmit]')]).length;
+  const zustaende = [...document.querySelectorAll('#login-signup-sign-in-states .alert, #login-signup-forgot-password .alert, #login-signup-signup .alert')]
+    .map(a => ({ wort: a.querySelector('h2')?.textContent.trim() || '', symbol: !!a.querySelector('svg[data-icon-lu]'), rolle: a.getAttribute('role'), art: a.dataset.variant }));
+  const laedt = document.querySelector('#login-signup-sign-in-states form[aria-busy=true] button[type=submit]');
+  const knopf = document.querySelector('#login-signup-sign-in-methods [data-password-toggle]');
+  const feld = knopf.closest('.input-group').querySelector('input');
+  const sichtbar = !knopf.hidden && knopf.getBoundingClientRect().width > 0;
+  knopf.click();
+  const gezeigt = feld.type === 'text';
+  knopf.click();
+  return { felder: felder.length, ohneLabel, falsch, verweise, ungueltig, stil, zustaende, sichtbar, gezeigt, wieder: feld.type,
+           laedt: !!laedt && laedt.disabled && !!laedt.querySelector('svg.animate-spin') && /\\w/.test(laedt.textContent) };
+})()"""
+
+
+def anmeldung(r: Report, b: Browser, basis: str) -> None:
+    """T-23: the sign-in and sign-up blocks hold the form rules and show every state in words and with an icon."""
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/blocks.html?pack=vega&theme=light&lang=de")
+    w = s.js(ANMELDUNG)
+    roh = s.js("fetch(location.href).then(a => a.text())")
+    s.sende("Page.close")
+    r.check(f"Anmeldung: jedes Feld hat ein Label ({w['felder']} Felder)", w["felder"] > 20 and not w["ohneLabel"], str(w["ohneLabel"]))
+    r.check("Anmeldung: autocomplete stimmt (Benutzername, Passwort, Code mit inputmode, E-Mail)", not w["falsch"], str(w["falsch"]))
+    r.check("Anmeldung: jedes aria-describedby zeigt auf Text, jedes aria-invalid hat eins", not w["verweise"] and not w["ungueltig"],
+            f"{w['verweise']} {w['ungueltig']}")
+    r.check("Anmeldung: kein Inline-Stil, kein Inline-Skript", w["stil"] == 0, str(w["stil"]))
+    z = w["zustaende"]
+    r.check("Anmeldung: jeder Zustand mit Wort und Symbol, der Fehler als role=alert",
+            len(z) >= 6 and all(x["wort"] and x["symbol"] for x in z)
+            and all(x["rolle"] == "alert" for x in z if x["art"] == "destructive")
+            and {"destructive", "warning", "success", "info"} <= {x["art"] for x in z}, str(z))
+    r.check("Anmeldung: lädt = Knopf gesperrt, drehendes Symbol und Wort", w["laedt"], str(w["laedt"]))
+    import re as _re
+    ohne_js = _re.findall(r"<button[^>]*data-password-toggle[^>]*>", roh.split('id="login-signup-sign-in-methods"', 1)[1].split("</section>", 1)[0])
+    r.check("Anmeldung: Passwort-Knopf steht im Markup verborgen (ohne JavaScript kein toter Knopf), mit JavaScript sichtbar und wirksam",
+            ohne_js and all(" hidden" in k for k in ohne_js) and w["sichtbar"] and w["gezeigt"] and w["wieder"] == "password",
+            f"{len(ohne_js)} {w['sichtbar']} {w['gezeigt']} {w['wieder']}")
+
+
 TOKEN_WERTE = """(async () => {
   const namen = new Set();
   const sammle = regeln => { for (const x of regeln) {
@@ -2051,9 +2151,11 @@ def main() -> int:
                     luecken_sechs(r, b, basis)
                     ziel_eigener_ursprung(r, b, basis)
                     token_dateien(r, b, basis)
+                    farbe_und_form(r, b, basis)
                     sidebar_baum(r, b, basis)
                     dmb_bausteine(r, b, basis)
                     gefahrenbereich(r, b, basis)
+                    anmeldung(r, b, basis)
         except BrowserFehler as fehler:
             r.check("Browser läuft durch", False, str(fehler))
         finally:
