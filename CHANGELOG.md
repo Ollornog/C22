@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Pure token file per pack, `c22-tokens-<pack>.css` (T-21): the build writes it next to every compiled pack. Only the
+  custom properties on the root and on `html.dark` plus the embedded Inter, about 12 KB instead of about 450 KB, and no
+  classes, so a page C22 does not own (an auth gateway's login page) can take the values without its `.card` or
+  `.tabs` colliding. `scripts/token_file.py`; offline suite `tests/test_token_file.py`, browser check per pack (every
+  token light and dark as with the full pack, foreign classes unstyled, font loads). Two mutations red.
+
 ### Changed
 
 - Contact address is now mail@ollornog.de.

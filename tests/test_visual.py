@@ -138,6 +138,7 @@ def baue_site(arbeit: Path) -> Path:
     subprocess.run([sys.executable, "scripts/build-site.py", str(site)], cwd=quelle, check=True,
                    stdout=subprocess.DEVNULL)
     probeseite_combobox(site)
+    probeseiten_tokens(site, quelle)
     return site
 
 
@@ -157,6 +158,22 @@ def probeseite_combobox(site: Path) -> None:
         'aria-controls="probe-dm-m" aria-expanded="false">Menü der App</button><div id="probe-dm-p" data-popover '
         'aria-hidden="true"><div role="menu" id="probe-dm-m"><button type="button" role="menuitem">Eins</button></div></div>'
         '</div><div id="probe-ort" class="mt-4"></div></body></html>', encoding="utf-8")
+
+
+def probeseiten_tokens(site: Path, quelle: Path) -> None:
+    """Per pack two pages of a page C22 does not own: one with the pure token file (T-21), one with the full pack. Not
+    part of the website (it publishes only what its pages link); only the suite opens them."""
+    probe = site / "probe"
+    css = quelle / "c22" / "static" / "css"
+    for datei in sorted(css.glob("c22-tokens-*.css")):
+        shutil.copy2(datei, site / "c22" / "static" / "css" / datei.name)
+        pack = datei.stem.removeprefix("c22-tokens-")
+        for art, name in (("tokens", datei.name), ("voll", f"c22-{pack}.css")):
+            (probe / f"{art}-{pack}.html").write_text(
+                '<!doctype html><html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,">'
+                f'<link rel="stylesheet" href="../c22/static/css/{name}"></head><body>'
+                '<div class="card" id="fremd">Fremde Karte</div><div class="tabs" id="fremd-tabs">Reiter</div>'
+                '</body></html>', encoding="utf-8")
 
 
 class StillerHandler(http.server.SimpleHTTPRequestHandler):
@@ -1803,6 +1820,49 @@ ZIEL_PROBE = r"""(async () => {
 })()"""
 
 
+TOKEN_WERTE = """(async () => {
+  const namen = new Set();
+  const sammle = regeln => { for (const x of regeln) {
+    if (x.style) for (const n of x.style) if (n.startsWith('--')) namen.add(n);
+    if (x.cssRules) sammle(x.cssRules);
+  } };
+  for (const blatt of document.styleSheets) sammle(blatt.cssRules);
+  const lies = () => { const st = getComputedStyle(document.documentElement);
+    return Object.fromEntries([...namen].sort().map(n => [n, st.getPropertyValue(n).trim()])); };
+  const hell = lies();
+  document.documentElement.classList.add('dark');
+  const dunkel = lies();
+  document.documentElement.classList.remove('dark');
+  const k = getComputedStyle(document.getElementById('fremd'));
+  const t = getComputedStyle(document.getElementById('fremd-tabs'));
+  return { hell, dunkel, karte: k.paddingTop + ' ' + k.borderTopWidth + ' ' + k.borderTopStyle, reiter: t.display,
+           inter: (await document.fonts.load('16px Inter')).some(f => f.status === 'loaded') };
+})()"""
+
+
+def token_dateien(r: Report, b: Browser, basis: str) -> None:
+    """T-21: the pure token file gives a foreign page every value of the pack — light and dark, the same as the full
+    pack computes them — and none of its classes: a `.card`/`.tabs` of the page stays unstyled."""
+    for pack in PACKS:
+        s = b.seite(800, 600)
+        s.geh(f"{basis}/probe/tokens-{pack}.html")
+        nur = s.js(TOKEN_WERTE)
+        s.geh(f"{basis}/probe/voll-{pack}.html")
+        voll = s.js(TOKEN_WERTE)
+        s.sende("Page.close")
+        abweichend = [f"{modus}:{n} {nur[modus][n]!r} != {voll[modus].get(n)!r}"
+                      for modus in ("hell", "dunkel") for n in nur[modus] if nur[modus][n] != voll[modus].get(n)]
+        r.check(f"Token-Datei {pack}: {len(nur['hell'])} Tokens hell und dunkel wie im vollen Pack",
+                len(nur["hell"]) > 100 and not abweichend, "; ".join(abweichend[:5]))
+        fehlend = [n for n in ("--background", "--foreground", "--primary", "--radius", "--success", "--font-sans",
+                               "--sidebar", "--chart-1") if not nur["hell"].get(n)]
+        r.check(f"Token-Datei {pack}: die Kernrollen sind gesetzt", not fehlend, ", ".join(fehlend))
+        r.check(f"Token-Datei {pack}: keine Klasse greift auf der fremden Seite (.card, .tabs ungestaltet)",
+                nur["karte"] == "0px 0px none" and nur["reiter"] == "block" and voll["karte"] != nur["karte"],
+                f"nur Tokens: {nur['karte']} / {nur['reiter']}, voll: {voll['karte']}")
+        r.check(f"Token-Datei {pack}: die eingebettete Inter lädt (Pfad relativ zur Datei)", nur["inter"], str(nur["inter"]))
+
+
 def ziel_eigener_ursprung(r: Report, b: Browser, basis: str) -> None:
     """data-href opens only on the own origin (CodeQL js/xss-through-dom in C22, UnderDoc, EightPerDay, kassist)."""
     s = b.seite(1280, 900)
@@ -1839,6 +1899,7 @@ def main() -> int:
                     luecken_fuenf(r, b, basis)
                     luecken_sechs(r, b, basis)
                     ziel_eigener_ursprung(r, b, basis)
+                    token_dateien(r, b, basis)
         except BrowserFehler as fehler:
             r.check("Browser läuft durch", False, str(fehler))
         finally:

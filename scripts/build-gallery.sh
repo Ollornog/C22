@@ -71,5 +71,8 @@ for pack in "${PACKS[@]}"; do
     exit 1
   fi
   rm -f "$in"
+  # The pure token file next to the pack (T-21): only the custom properties on the root and the web font, for a page
+  # C22 does not own (an auth gateway's login page), where the pack's global classes would collide.
+  python3 scripts/token_file.py "c22/static/css/c22-$pack.css"
 done
-echo "Galerie-Seiten + ${#PACKS[@]} Pack-CSS gebaut"
+echo "Galerie-Seiten + ${#PACKS[@]} Pack-CSS (+ Token-Dateien) gebaut"

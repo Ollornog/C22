@@ -169,6 +169,27 @@ The C22 additions live in [`tokens.css`](../c22/static/css/tokens.css) — vega/
 `--destructive`, so C22 adds the full traffic-light set plus the theme-independent overlay-control tokens
 (the one sanctioned "fixed colour" case from `CLAUDE.md`, expressed as tokens).
 
+<a id="token-file-per-pack"></a>
+### Token file per pack (for pages C22 does not own)
+
+A compiled pack `c22-<pack>.css` (about 450 KB) carries global rules — `.card`, `.tabs`, the reset — that collide on a
+page C22 does not own: an auth gateway's login page, a third-party tool that only wants to look like the app beside it.
+So `scripts/build-gallery.sh` writes next to every pack a **pure token file** `c22-tokens-<pack>.css`
+(`scripts/token_file.py`, about 12 KB):
+
+- every custom property the pack sets on a root selector (`:root`, `:host`, `html`) and on `.dark` / `html.dark` — the
+  set above, the axis tokens, the `@theme` variables (`--color-*`, `--text-*`, `--radius-*`), the sidebar and
+  scrollbar tokens; Tailwind's own `--tw-*` helpers stay out;
+- the `@font-face` of the embedded Inter (`--font-sans` names it); its url is relative, so the file sits in the same
+  folder as the pack and `../fonts/` resolves the same way;
+- the wrappers those rules sit in (`@layer theme`, `@supports`, `@media (prefers-reduced-motion)`), so the cascade
+  between layered and unlayered values is exactly the pack's.
+
+Nothing else: no class, no element rule, no `@keyframes`, no `color-scheme`. Light/dark switches as in the full pack,
+with the class `dark` on `<html>`. A page reads the values with `var(--primary)` and its own markup. The browser
+suite measures it per pack: every token computes in light and dark exactly as with the full pack, a `.card`/`.tabs`
+of the page stays unstyled, and the font loads.
+
 ### Radius scale (already present)
 
 Derived from a single `--radius`, per shadcn:
