@@ -1921,6 +1921,56 @@ def sidebar_baum(r: Report, b: Browser, basis: str) -> None:
     s.sende("Page.close")
 
 
+DMB_BAUSTEINE = """(() => {
+  const kachel = document.getElementById('data-entry-stat-tile'), widget = document.getElementById('data-entry-widget-card');
+  const mitStil = [kachel, widget].flatMap(b => [...b.querySelectorAll('.c22-example [style]')]).map(e => e.tagName);
+  const balken = [...kachel.querySelectorAll('progress.progress')].map(p => ({ wert: p.position, breit: p.getBoundingClientRect().width }));
+  const zustaende = [...widget.querySelectorAll('.card[data-state]')].map(k => {
+    const b = k.querySelector(':scope > header [role=status] .badge');
+    return { zustand: k.dataset.state, wort: (b?.textContent || '').trim(), symbol: !!b?.querySelector('svg[data-icon-lu]'),
+             busy: k.getAttribute('aria-busy'), alarm: !!k.querySelector('.alert[role=alert]'), knopf: !!k.querySelector('button.btn') };
+  });
+  return { mitStil, balken, zustaende };
+})()"""
+
+
+def dmb_bausteine(r: Report, b: Browser, basis: str) -> None:
+    """DashMyBoard's widget contract (C22 T-28, T-29): figure tile and widget card, no inline style, states in words."""
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/blocks.html?pack=vega&theme=light&lang=de")
+    w = s.js(DMB_BAUSTEINE)
+    s.sende("Page.close")
+    r.check("Kennzahl-Kachel und Widget-Karte: kein style-Attribut (strikte CSP)", not w["mitStil"], str(w["mitStil"]))
+    r.check("Kennzahl-Kachel: der Balken ist progress.progress mit Wert, sichtbar breit",
+            len(w["balken"]) >= 3 and all(0 < x["wert"] <= 1 and x["breit"] > 40 for x in w["balken"]), str(w["balken"]))
+    z = {x["zustand"]: x for x in w["zustaende"]}
+    r.check("Widget-Karte: vier Zustände, jeder mit Wort und Symbol im Status-Bereich (nie nur Farbe)",
+            sorted(z) == ["error", "live", "loading", "stale"] and all(x["wort"] and x["symbol"] for x in z.values()), str(w["zustaende"]))
+    r.check("Widget-Karte: Laden mit aria-busy, Fehler mit Meldung (role=alert) und Knopf zum erneuten Versuch",
+            z.get("loading", {}).get("busy") == "true" and z.get("error", {}).get("alarm") and z.get("error", {}).get("knopf"), str(z))
+
+
+GEFAHRENBEREICH = """(() => {
+  const feld = document.getElementById('c22-dz-a-feld'), knopf = feld.form.querySelector('button[type=submit]');
+  const tippe = v => { feld.value = v; feld.dispatchEvent(new Event('input', { bubbles: true })); return knopf.disabled; };
+  const leer = knopf.disabled, falsch = tippe('DOK-104'), klein = tippe('dok-1042'), richtig = tippe('DOK-1042'), wieder = tippe('DOK-10423');
+  const rahmen = getComputedStyle(feld.form);
+  return { leer, falsch, klein, richtig, wieder, muster: new RegExp('^(?:' + feld.pattern + ')$').test('DOK-1042') && feld.required,
+           rahmen: rahmen.boxShadow + ' | ' + rahmen.borderColor };
+})()"""
+
+
+def gefahrenbereich(r: Report, b: Browser, basis: str) -> None:
+    """T-16 (UnderDoc): the destructive button of a danger zone works only once the typed value matches exactly."""
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/blocks.html?pack=vega&theme=light&lang=de")
+    w = s.js(GEFAHRENBEREICH)
+    s.sende("Page.close")
+    r.check("Gefahrenbereich: Knopf aus bei leerem, falschem, klein geschriebenem und zu langem Wert, an beim genauen Wert",
+            w["leer"] and w["falsch"] and w["klein"] and not w["richtig"] and w["wieder"], str(w))
+    r.check("Gefahrenbereich: ohne JavaScript hält pattern + required den Wert fest", w["muster"], str(w))
+
+
 TOKEN_WERTE = """(async () => {
   const namen = new Set();
   const sammle = regeln => { for (const x of regeln) {
@@ -2002,6 +2052,8 @@ def main() -> int:
                     ziel_eigener_ursprung(r, b, basis)
                     token_dateien(r, b, basis)
                     sidebar_baum(r, b, basis)
+                    dmb_bausteine(r, b, basis)
+                    gefahrenbereich(r, b, basis)
         except BrowserFehler as fehler:
             r.check("Browser läuft durch", False, str(fehler))
         finally:

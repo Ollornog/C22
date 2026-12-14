@@ -32,6 +32,11 @@ Offen und hier gesammelt, weil sie das Markup von UnderDoc brauchen oder eine En
   **Entschieden (PO 2026-11-19):** gestrichelter Rahmen plus ruhige Textmarke „Demo“ (Badge `outline`). Der Inhalt wird
   nicht gedämpft (lesbar, ohne Farbe unterscheidbar, auch im Druck); keine zusätzliche Hinweiszeile.
 
+**Stand 2026-12-14 (s18-c22):** der Gefahrenbereich mit eingetippter Bestätigung ist gebaut
+(`blocks/data-entry/danger-zone.html`, `input[data-confirm-value]` in `c22.js`, `.card[data-variant="destructive"]`).
+Offen bleiben Seitenwahl im Blockmenü, Art-Label für Einbettungen und der Demo-Gruppen-Stil — die brauchen das Markup
+von UnderDoc.
+
 ## Fertig, wenn
 
 - Die offenen vier sind gebaut und in der Galerie, bzw. für die Demo-Gruppen ist die Entscheidung gefallen.

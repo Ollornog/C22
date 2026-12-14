@@ -1,0 +1,51 @@
+<!-- c22-title: Kennzahl-Kachel -->
+<!-- C22-custom: one figure as a tile (DashMyBoard's widget contract, 2026-12-14): a small card, the label as its heading,
+     the value in tabular figures, a muted hint below, optionally a bar. The bar is progress.progress (value/max, no inline
+     style, so a strict CSP holds), its status colour by data-variant. A state that matters is said in words with an
+     icon, never by the colour of the value alone. Several tiles stand in a grid that wraps. -->
+<div class="c22-examples">
+  <div class="c22-example">
+    <span class="c22-example-label">Wert mit Hinweis</span>
+    <div class="card w-full max-w-xs" data-size="sm">
+      <header><h2>Offene Aufgaben</h2></header>
+      <section class="grid gap-1">
+        <span class="text-2xl font-semibold tabular-nums">42</span>
+        <p class="text-muted-foreground text-xs">7 davon diese Woche fällig</p>
+      </section>
+    </div>
+  </div>
+  <div class="c22-example">
+    <span class="c22-example-label">Mit Balken (<code>progress.progress</code>, ohne Inline-Stil)</span>
+    <div class="card w-full max-w-xs" data-size="sm">
+      <header><h2>Speicher</h2></header>
+      <section class="grid gap-2">
+        <span class="text-2xl font-semibold tabular-nums">7,4 GB</span>
+        <progress class="progress" max="10" value="7.4" aria-label="Speicher belegt">7,4 von 10 GB</progress>
+        <p class="text-muted-foreground text-xs">von 10 GB belegt</p>
+      </section>
+    </div>
+  </div>
+  <div class="c22-example">
+    <span class="c22-example-label">Zustand in Worten (Balken mit <code>data-variant="warning"</code>, Badge mit Symbol)</span>
+    <div class="card w-full max-w-xs" data-size="sm">
+      <header>
+        <h2>Postfach</h2>
+        <div class="card-action"><span class="badge" data-variant="warning"><svg data-icon-lu="triangle-alert" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Fast voll</span></div>
+      </header>
+      <section class="grid gap-2">
+        <span class="text-2xl font-semibold tabular-nums">92 %</span>
+        <progress class="progress" data-variant="warning" max="100" value="92" aria-label="Postfach belegt">92 %</progress>
+        <p class="text-muted-foreground text-xs">Ältere Mails archivieren, um Platz zu schaffen</p>
+      </section>
+    </div>
+  </div>
+  <div class="c22-example">
+    <span class="c22-example-label">Vier Kacheln im Raster (brechen um)</span>
+    <div class="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="card" data-size="sm"><header><h2>Besuche heute</h2></header><section class="grid gap-1"><span class="text-2xl font-semibold tabular-nums">1.284</span><p class="text-muted-foreground text-xs">+12 % zu gestern</p></section></div>
+      <div class="card" data-size="sm"><header><h2>Antwortzeit</h2></header><section class="grid gap-1"><span class="text-2xl font-semibold tabular-nums">184 ms</span><p class="text-muted-foreground text-xs">Mittel der letzten Stunde</p></section></div>
+      <div class="card" data-size="sm"><header><h2>Backups</h2></header><section class="grid gap-2"><span class="text-2xl font-semibold tabular-nums">12 / 12</span><progress class="progress" data-variant="success" max="12" value="12" aria-label="Backups gelaufen">12 von 12</progress><p class="text-muted-foreground text-xs">alle heute Nacht gelaufen</p></section></div>
+      <div class="card" data-size="sm"><header><h2>Zertifikate</h2></header><section class="grid gap-1"><span class="text-2xl font-semibold tabular-nums">3</span><p class="text-muted-foreground text-xs">laufen in 30 Tagen ab</p></section></div>
+    </div>
+  </div>
+</div>

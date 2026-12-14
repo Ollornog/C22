@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Danger zone with typed confirmation (T-16, from UnderDoc): `form.card[data-variant="destructive"]` with a field
+  `input[data-confirm-value]`; c22.js keeps the submit button disabled until the value matches exactly, `pattern` +
+  `required` hold it without JavaScript. Browser check (empty, wrong, lower case, too long, exact); mutation red.
+- Blocks from DashMyBoard's widget contract: a figure tile (T-29: label, value, hint, optional `progress.progress`, no
+  inline style) and a widget card with its state (T-28: `data-state` loading/live/stale/error, the state as a badge in
+  words with an icon in a `role="status"` head, `aria-busy` with skeleton lines, an alert with a retry button). Browser
+  check against inline style, for words and icons per state and for the busy/error parts; mutations red.
 - Sidebar tree (T-25): a group that is a page itself, `li[data-tree]` with the link and a `details` whose `summary` holds
   only the arrow (named by `aria-label`). Two controls side by side as in the WAI-ARIA disclosure navigation pattern,
   never a link inside `summary`; the arrow stands at the link's height in every pack (`display: contents` on
