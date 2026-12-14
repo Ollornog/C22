@@ -35,6 +35,7 @@ def main() -> int:
         repo = Path(t) / "repo"
         (repo / "scripts").mkdir(parents=True)
         shutil.copy(SKRIPT, repo / "scripts" / "build-gallery.sh")
+        shutil.copy(ROOT / "scripts" / "token_file.py", repo / "scripts" / "token_file.py")
         (repo / "gallery").mkdir()
         (repo / "gallery" / "build.py").write_text("print('pages')\n", encoding="utf-8")
         shutil.copytree(PACKS, repo / "c22" / "static" / "css" / "packs")
@@ -74,9 +75,13 @@ def main() -> int:
               "Tailwind prints 'Error' but ends with 0 (older versions): still fails")
         fake("", 0)
         r = lauf()
-        gebaut = sorted(p.name for p in css.glob("c22-*.css"))
-        pruef(r.returncode == 0 and "Pack-CSS gebaut" in r.stdout and len(gebaut) == len(list(PACKS.glob("*.css"))),
+        gebaut = sorted(p.name for p in css.glob("c22-*.css") if not p.name.startswith("c22-tokens-"))
+        packs = sorted(p.stem for p in PACKS.glob("*.css"))
+        pruef(r.returncode == 0 and "Pack-CSS" in r.stdout and len(gebaut) == len(packs),
               f"Tailwind ends with 0 and says nothing wrong: succeeds, one CSS per pack ({len(gebaut)})")
+        tokens = sorted(p.name for p in css.glob("c22-tokens-*.css"))
+        pruef(tokens == sorted(f"c22-tokens-{p}.css" for p in packs),
+              f"next to every pack its pure token file (T-21): {len(tokens)} of {len(packs)}")
     print(f"\n  {'ok' if not fehler else f'{fehler} failed'}")
     return 1 if fehler else 0
 

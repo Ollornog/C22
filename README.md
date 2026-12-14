@@ -60,6 +60,12 @@ The look is the shared source of truth: design questions are solved **in C22** (
 and adopted by the apps — not hard-coded per app. Other stacks take the partials' HTML and the
 compiled CSS directly.
 
+**Only the values, for a page C22 does not own** (a login page of an auth gateway, a third-party tool): next to every
+compiled pack `c22-<pack>.css` the build writes `c22-tokens-<pack>.css` (about 12 KB). It holds only the custom
+properties on the root (light) and on `html.dark` (dark) plus the embedded Inter — no classes, no reset, so nothing
+collides with the page's own `.card` or `.tabs`. Keep it in the same folder as the pack, the font path is relative.
+Details: [docs/theming.md](docs/theming.md#token-file-per-pack).
+
 **Trap for apps that vendor `c22.js`:** it takes over every `form[data-confirm]` and every other `[data-confirm]` button
 or link on its own, in the capture phase, before htmx or the app's own handlers see the click or the submit: a `<dialog>`
 asks first, the action goes on only after "confirm". An app that already has its own confirmation on an element with that
