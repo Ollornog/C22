@@ -655,6 +655,9 @@
   function wirePasswordToggle(btn) {
     if (btn.dataset.c22PwWired) return;
     btn.dataset.c22PwWired = '1';
+    // A sign-in form ships the button hidden (T-23): without JavaScript it would be a button that does nothing. Shown here,
+    // once it works.
+    btn.hidden = false;
     function setzen(zeigen) {
       var group = btn.closest('.input-group');
       var inp = group && group.querySelector("input[type='password'], input[data-pw='1']");

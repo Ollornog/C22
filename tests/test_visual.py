@@ -2016,6 +2016,59 @@ def farbe_und_form(r: Report, b: Browser, basis: str) -> None:
             ohne == form and form["wahl"] == "" and kombi["wahl"] == "ankaa", f"{ohne['wahl']!r} / {kombi['wahl']!r}")
 
 
+ANMELDUNG = """(() => {
+  const teile = [...document.querySelectorAll('section[id^="login-signup-"]')];
+  const felder = teile.flatMap(t => [...t.querySelectorAll('.c22-example input:not([type=hidden]):not([hidden])')]);
+  const ohneLabel = felder.filter(f => !f.labels?.length && !f.getAttribute('aria-label')).map(f => f.id || f.name);
+  const ac = f => f.getAttribute('autocomplete') || '';
+  const falsch = felder.filter(f => f.type === 'password' ? !['current-password', 'new-password'].includes(ac(f))
+    : f.name === 'username' ? ac(f) !== 'username'
+    : f.name === 'code' ? ac(f) !== 'one-time-code' || f.inputMode !== 'numeric'
+    // An e-mail that signs in is the user name (password managers pair it so); elsewhere it is an e-mail.
+    : f.type === 'email' ? !['email', 'username'].includes(ac(f)) : false).map(f => (f.id || f.name) + '=' + ac(f));
+  const verweise = teile.flatMap(t => [...t.querySelectorAll('[aria-describedby]')]).flatMap(e =>
+    e.getAttribute('aria-describedby').split(/\\s+/).filter(id => !(document.getElementById(id)?.textContent.trim())).map(id => e.id + '->' + id));
+  const ungueltig = teile.flatMap(t => [...t.querySelectorAll('[aria-invalid=true]')]).filter(e => !e.getAttribute('aria-describedby')).map(e => e.id);
+  const stil = teile.flatMap(t => [...t.querySelectorAll('.c22-example [style], .c22-example script, .c22-example [onclick], .c22-example [onsubmit]')]).length;
+  const zustaende = [...document.querySelectorAll('#login-signup-sign-in-states .alert, #login-signup-forgot-password .alert, #login-signup-signup .alert')]
+    .map(a => ({ wort: a.querySelector('h2')?.textContent.trim() || '', symbol: !!a.querySelector('svg[data-icon-lu]'), rolle: a.getAttribute('role'), art: a.dataset.variant }));
+  const laedt = document.querySelector('#login-signup-sign-in-states form[aria-busy=true] button[type=submit]');
+  const knopf = document.querySelector('#login-signup-sign-in-methods [data-password-toggle]');
+  const feld = knopf.closest('.input-group').querySelector('input');
+  const sichtbar = !knopf.hidden && knopf.getBoundingClientRect().width > 0;
+  knopf.click();
+  const gezeigt = feld.type === 'text';
+  knopf.click();
+  return { felder: felder.length, ohneLabel, falsch, verweise, ungueltig, stil, zustaende, sichtbar, gezeigt, wieder: feld.type,
+           laedt: !!laedt && laedt.disabled && !!laedt.querySelector('svg.animate-spin') && /\\w/.test(laedt.textContent) };
+})()"""
+
+
+def anmeldung(r: Report, b: Browser, basis: str) -> None:
+    """T-23: the sign-in and sign-up blocks hold the form rules and show every state in words and with an icon."""
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/blocks.html?pack=vega&theme=light&lang=de")
+    w = s.js(ANMELDUNG)
+    roh = s.js("fetch(location.href).then(a => a.text())")
+    s.sende("Page.close")
+    r.check(f"Anmeldung: jedes Feld hat ein Label ({w['felder']} Felder)", w["felder"] > 20 and not w["ohneLabel"], str(w["ohneLabel"]))
+    r.check("Anmeldung: autocomplete stimmt (Benutzername, Passwort, Code mit inputmode, E-Mail)", not w["falsch"], str(w["falsch"]))
+    r.check("Anmeldung: jedes aria-describedby zeigt auf Text, jedes aria-invalid hat eins", not w["verweise"] and not w["ungueltig"],
+            f"{w['verweise']} {w['ungueltig']}")
+    r.check("Anmeldung: kein Inline-Stil, kein Inline-Skript", w["stil"] == 0, str(w["stil"]))
+    z = w["zustaende"]
+    r.check("Anmeldung: jeder Zustand mit Wort und Symbol, der Fehler als role=alert",
+            len(z) >= 6 and all(x["wort"] and x["symbol"] for x in z)
+            and all(x["rolle"] == "alert" for x in z if x["art"] == "destructive")
+            and {"destructive", "warning", "success", "info"} <= {x["art"] for x in z}, str(z))
+    r.check("Anmeldung: lädt = Knopf gesperrt, drehendes Symbol und Wort", w["laedt"], str(w["laedt"]))
+    import re as _re
+    ohne_js = _re.findall(r"<button[^>]*data-password-toggle[^>]*>", roh.split('id="login-signup-sign-in-methods"', 1)[1].split("</section>", 1)[0])
+    r.check("Anmeldung: Passwort-Knopf steht im Markup verborgen (ohne JavaScript kein toter Knopf), mit JavaScript sichtbar und wirksam",
+            ohne_js and all(" hidden" in k for k in ohne_js) and w["sichtbar"] and w["gezeigt"] and w["wieder"] == "password",
+            f"{len(ohne_js)} {w['sichtbar']} {w['gezeigt']} {w['wieder']}")
+
+
 TOKEN_WERTE = """(async () => {
   const namen = new Set();
   const sammle = regeln => { for (const x of regeln) {
@@ -2100,6 +2153,7 @@ def main() -> int:
                     sidebar_baum(r, b, basis)
                     dmb_bausteine(r, b, basis)
                     gefahrenbereich(r, b, basis)
+                    anmeldung(r, b, basis)
         except BrowserFehler as fehler:
             r.check("Browser läuft durch", False, str(fehler))
         finally:
