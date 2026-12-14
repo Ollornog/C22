@@ -63,7 +63,9 @@ PACKS = ("vega", "spica", "ankaa", "nova", "maia", "lyra", "mira", "luma", "sera
 # with it like the app it was made for — both are pinned.
 PACK_ABSCHNITTE = {"underdoc": {"blocks": ("navigation-document-workspace", "navigation-workspace-editing", "navigation-workspace-more", "navigation-workspace-views")},
                    # A form pack wearing a brand pack's colours (T-26): "<pack>+<colour>" sets ?pack= and ?color=.
-                   "lyra+ankaa": {"blocks": ("full-page-dashboard", "data-entry-widget-card")},
+                   # No "≤" or other glyph the embedded font lacks: its fallback differs per machine (2026-12-14, the
+                   # dashboard's "≤ 30 Tage" badge one pixel wider in the CI than here).
+                   "lyra+ankaa": {"blocks": ("data-entry-stat-tile", "data-entry-widget-card")},
                    "maia+spica": {"blocks": ("full-page-dashboard",)}}
 
 # Time and chance stand still, so a calendar or a clock looks the same on every run.
