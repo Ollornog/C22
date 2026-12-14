@@ -2730,6 +2730,22 @@
     });
   }
 
+  // ---- Sidebar tree: a group that is a page itself (li[data-tree], T-25) ----------
+  // Following the group's link also opens the group, so its entries show beside the page that just opened (an app
+  // that swaps the content with htmx keeps the sidebar). It never closes a group: closing is the arrow's job. Once for
+  // the document, so a sidebar drawn later is covered too.
+  var treeWired = false;
+  function wireSidebarTree() {
+    if (treeWired) return;
+    treeWired = true;
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('li[data-tree] > :is(a, button)');
+      if (!link) return;
+      var group = link.parentElement.querySelector(':scope > details');
+      if (group && !group.open) group.open = true;
+    });
+  }
+
   // ---- Inline-editierbare Tabelle (PO) --------------------------------------
   // Markup: [data-edit-table] auf dem .table-container. Alle tbody-Zellen ohne
   // [data-noedit] werden contenteditable (plaintext-only — kein eingeschlepptes
@@ -3069,6 +3085,7 @@
     (root || document).querySelectorAll('[data-tab-hash]').forEach(wireTabHash);
     (root || document).querySelectorAll('[data-scroll-fade]').forEach(wireScrollFade);
     (root || document).querySelectorAll('[data-nav-select]').forEach(wireNavSelect);
+    if ((root || document).querySelector('li[data-tree]')) wireSidebarTree();
     (root || document).querySelectorAll('[data-edit-table]').forEach(wireEditTable);
     (root || document).querySelectorAll('[data-char-count]').forEach(wireCharCount);
     (root || document).querySelectorAll('[data-copy]').forEach(wireCopy);

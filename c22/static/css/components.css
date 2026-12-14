@@ -2207,6 +2207,34 @@
     padding: calc(var(--spacing) * 2);
   }
 
+  /* A group in the tree that is a page itself (T-25): `li[data-tree]` > the link + `details` whose `summary` holds only
+     the arrow. Two controls side by side (the WAI-ARIA disclosure-navigation pattern with top-level links), never a link
+     inside `summary` (a nested interactive element: screen readers announce a button and lose the link). The row is one
+     flex line: `details` steps out of the box (`display: contents`), so its `summary` stands beside the link at the
+     link's height, and the opened list wraps below across the full width. Without `display: contents` on details (an
+     old browser) the arrow becomes a row of its own under the link: still usable. Opening without JavaScript is the
+     native `details`; c22.js also opens the group when its link is followed (an app that swaps the content). */
+  .sidebar nav li[data-tree] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .sidebar nav li[data-tree] > :is(a, button) {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+  .sidebar nav li[data-tree] > details { display: contents; }
+  .sidebar nav li[data-tree] > details > summary {
+    flex: none;
+    width: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    justify-content: center;
+  }
+  .sidebar nav li[data-tree] > details > summary::after { margin-inline: 0; }
+  .sidebar nav li[data-tree] > details::details-content { flex-basis: 100%; }
+
   /* Tabs „line", vertikal (PO 57c): der Marker sitzt LINKS vor dem Reiter (Leserichtung),
      nicht rechts zwischen Liste und Panel (Vendor-Default inset-inline-end). */
   .tabs > [role='tablist'][data-variant='line'][aria-orientation='vertical'] > [role='tab']::after {

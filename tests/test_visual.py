@@ -1865,6 +1865,62 @@ ZIEL_PROBE = r"""(async () => {
 })()"""
 
 
+SIDEBAR_BAUM = """(() => {
+  const nav = document.querySelector('#c22-sb-t');
+  const zeilen = [...nav.querySelectorAll('li[data-tree]')].map(li => {
+    const a = li.querySelector(':scope > a').getBoundingClientRect(), s = li.querySelector(':scope > details > summary').getBoundingClientRect();
+    return { gleicheZeile: Math.abs(a.top - s.top) < 1 && Math.abs(a.height - s.height) < 1 && s.left >= a.right - 1, quadrat: Math.abs(s.width - s.height) < 1 };
+  });
+  const liste = nav.querySelector('#c22-sb-t-sub1-content').getBoundingClientRect();
+  const kopf = nav.querySelector('#c22-sb-t-sub1').parentElement.querySelector(':scope > a').getBoundingClientRect();
+  // Nothing interactive inside a summary of any example (a link there is a nested interactive element).
+  const verschachtelt = [...document.querySelectorAll('.c22-example summary')].filter(x => x.querySelector('a[href], button, input, select, textarea')).length;
+  const kunden = nav.querySelector('#c22-sb-t-sub2');
+  const zuVorher = kunden.open;
+  kunden.parentElement.querySelector(':scope > a').click();
+  const produkte = nav.querySelector('#c22-sb-t-sub1');
+  produkte.parentElement.querySelector(':scope > a').click();
+  return { zeilen, unter: liste.top >= kopf.bottom - 1, verschachtelt, zuVorher, kundenOffen: kunden.open, produkteOffen: produkte.open };
+})()"""
+
+
+def sidebar_baum(r: Report, b: Browser, basis: str) -> None:
+    """T-25: a group in the sidebar tree that is a page itself — link and arrow side by side, both reachable, named."""
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/components.html?pack=vega&theme=light&lang=de")
+    s.js("document.querySelector('#c22-sb-t').scrollIntoView({ block: 'center' })")
+    w = s.js(SIDEBAR_BAUM)
+    r.check("Sidebar-Baum: Pfeil steht neben dem Link, gleich hoch, quadratisch; die Liste darunter",
+            all(z["gleicheZeile"] and z["quadrat"] for z in w["zeilen"]) and len(w["zeilen"]) == 3 and w["unter"], str(w))
+    r.check("Sidebar-Baum: kein Link und kein Knopf in einem summary (alle Beispiele der Seite)", w["verschachtelt"] == 0, str(w["verschachtelt"]))
+    r.check("Sidebar-Baum: Folgen des Gruppenlinks klappt die Gruppe auf, eine offene bleibt offen",
+            not w["zuVorher"] and w["kundenOffen"] and w["produkteOffen"], str(w))
+    # What a screen reader gets: the arrow is its own control with a name and a state, the name a plain link.
+    doc = s.sende("DOM.getDocument", depth=0)["root"]["nodeId"]
+    def ax(sel: str) -> dict:
+        knoten = s.sende("DOM.querySelector", nodeId=doc, selector=sel)["nodeId"]
+        n = s.sende("Accessibility.getPartialAXTree", nodeId=knoten, fetchRelatives=False)["nodes"][0]
+        eig = {e["name"]: e["value"].get("value") for e in n.get("properties", [])}
+        return {"rolle": n["role"]["value"], "name": n.get("name", {}).get("value"), "offen": eig.get("expanded"),
+                "fokus": eig.get("focusable")}
+    pfeil = ax("#c22-sb-t-sub2 > summary")
+    link = ax("li[data-tree]:has(> #c22-sb-t-sub2) > a")
+    r.check("Sidebar-Baum: der Pfeil hat Namen, Zustand und Fokus; der Gruppenname ist ein Menüeintrag mit Namen",
+            pfeil["name"] == "Unterpunkte von Kunden" and pfeil["offen"] is True and pfeil["fokus"]
+            and link["rolle"] == "menuitem" and link["name"] == "Kunden", f"{pfeil} / {link}")
+    # Keyboard: Tab goes from the link to its arrow, Enter on the arrow closes the group.
+    s.js("document.querySelector('li[data-tree]:has(> #c22-sb-t-sub2) > a').focus()")
+    for typ in ("keyDown", "keyUp"):
+        s.sende("Input.dispatchKeyEvent", type=typ, key="Tab", code="Tab", windowsVirtualKeyCode=9)
+    auf_pfeil = s.js("document.activeElement === document.querySelector('#c22-sb-t-sub2 > summary')")
+    for typ in ("keyDown", "keyUp"):
+        s.sende("Input.dispatchKeyEvent", type=typ, key="Enter", code="Enter", windowsVirtualKeyCode=13,
+                **({"text": "\r"} if typ == "keyDown" else {}))
+    s.warte("!document.querySelector('#c22-sb-t-sub2').open", 3)
+    r.check("Sidebar-Baum: Tab führt vom Link auf den Pfeil, Enter klappt zu", auf_pfeil, str(auf_pfeil))
+    s.sende("Page.close")
+
+
 TOKEN_WERTE = """(async () => {
   const namen = new Set();
   const sammle = regeln => { for (const x of regeln) {
@@ -1945,6 +2001,7 @@ def main() -> int:
                     luecken_sechs(r, b, basis)
                     ziel_eigener_ursprung(r, b, basis)
                     token_dateien(r, b, basis)
+                    sidebar_baum(r, b, basis)
         except BrowserFehler as fehler:
             r.check("Browser läuft durch", False, str(fehler))
         finally:

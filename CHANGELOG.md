@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sidebar tree (T-25): a group that is a page itself, `li[data-tree]` with the link and a `details` whose `summary` holds
+  only the arrow (named by `aria-label`). Two controls side by side as in the WAI-ARIA disclosure navigation pattern,
+  never a link inside `summary`; the arrow stands at the link's height in every pack (`display: contents` on
+  `details`), the opened list below. Following the link also opens the group (`c22.js`). Gallery example in the
+  sidebar; browser checks for layout, accessible name and state, keyboard order and the open-on-follow; two mutations
+  red.
 - Charts (T-24): bars that run to the right, `"orientation": "horizontal"` on `bar`/`bars`/`stacked` (categories down
   the left, long names get up to a third of the width, the box grows with the number of categories); stacked areas,
   `"area": "stacked"` on `line`/`smooth` (one band per series, tooltip top series first); `"area": true` now fills
