@@ -1,10 +1,9 @@
 <!-- c22-title: Balkendiagramm -->
 <!-- c22-tab: 2 | Balken | Bar -->
 <!-- custom: ein <div data-chart='{…}'> je Chart, gerendert von c22.js (wireChart); Farben nur über die
-     Tokens --chart-1…5. ENGINE-GRENZE: wireChart kennt nur vertikale Balken (type "bar"/"bars"/
-     "stacked") — eine horizontale Ausrichtung gibt es (noch) nicht. Die letzte Variante zeigt deshalb
-     ehrlich das nächstmögliche Muster (vertikal mit ablesbarer Achse) statt einer nachgebauten
-     Horizontal-Optik. -->
+     Tokens --chart-1…5. "orientation":"horizontal" legt die Balken quer (type "bar"/"bars"/"stacked"):
+     Kategorien links untereinander, Werte nach rechts; ohne "height" wächst der Kasten mit der Zahl der
+     Kategorien, lange Namen bekommen bis zu einem Drittel der Breite. -->
 <div class="c22-examples">
 
   <div class="c22-example">
@@ -18,8 +17,21 @@
   </div>
 
   <div class="c22-example">
-    <span class="c22-example-label">Horizontal — von der Engine nicht unterstützt; nächstes Muster: vertikal mit Achse (<code>axis: true</code>, <code>max: 800</code>)</span>
+    <span class="c22-example-label">Vertikal mit Achse (<code>axis: true</code>, <code>max: 800</code>)</span>
     <div class="mx-auto w-full max-w-md" data-chart='{"type":"bar","axis":true,"max":800,"unit":" Bestellungen","labels":["Jan","Feb","Mär","Apr","Mai","Jun"],"series":[{"name":"Bestellungen","data":[420,510,470,640,580,710]}]}'></div>
+  </div>
+
+  <div class="c22-example">
+    <span class="c22-example-label">Horizontal mit Achse (<code>orientation: "horizontal"</code>, <code>axis: true</code>)</span>
+    <div class="mx-auto w-full max-w-md" data-chart='{"type":"bar","orientation":"horizontal","axis":true,"unit":" Besuche","labels":["Startseite","Preise","Dokumentation","Blog","Kontakt"],"series":[{"name":"Besuche","data":[1840,920,1310,640,280]}]}'></div>
+  </div>
+
+  <div class="c22-example">
+    <span class="c22-example-label">Horizontal — gruppiert und gestapelt (<code>type: "bars"</code> / <code>"stacked"</code>, <code>legend: true</code>)</span>
+    <div class="mx-auto grid w-full max-w-md gap-6">
+      <div data-chart='{"type":"bars","orientation":"horizontal","legend":true,"unit":" Stück","labels":["Q1","Q2","Q3","Q4"],"series":[{"name":"Bücher","data":[240,310,280,390]},{"name":"Zubehör","data":[160,210,190,260]}]}'></div>
+      <div data-chart='{"type":"stacked","orientation":"horizontal","legend":true,"tipTotal":true,"unit":" Std.","labels":["Planung","Bau","Prüfung","Abnahme"],"series":[{"name":"Team A","data":[12,30,8,4]},{"name":"Team B","data":[6,22,10,2]},{"name":"Extern","data":[2,8,6,1]}]}'></div>
+    </div>
   </div>
 
   <div class="c22-example">
