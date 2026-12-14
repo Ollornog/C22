@@ -1,10 +1,10 @@
 <!-- c22-title: Flächendiagramm -->
 <!-- c22-tab: 1 | Fläche | Area -->
 <!-- custom: ein <div data-chart='{…}'> je Chart, gerendert von c22.js (wireChart); Farben nur über die
-     Tokens --chart-1…5. Fläche = "area": true auf einem Linien-Typ ("line"/"smooth"). ENGINE-GRENZE:
-     die Füllung wird nur bei GENAU EINER Serie gezeichnet (und nie bei type "step"); gestapelte
-     Flächen gibt es nicht. Die Stapel-Variante nutzt deshalb ehrlich das nächstmögliche Muster —
-     gestapelte Balken (type "stacked") — statt einer nachgebauten Flächen-Stapelung. -->
+     Tokens --chart-1…5. Fläche = "area": true auf einem Linien-Typ ("line"/"smooth"): jede Serie
+     bekommt eine blasse Füllung bis zur Grundlinie (mehrere überlagern sich). "area": "stacked" stapelt
+     die Serien: jede Linie liegt auf der Summe der Serien darunter, gefüllt wird das Band dazwischen;
+     der Tooltip nennt die Serien von oben nach unten. Nicht mit type "step" (Treppe ohne Füllung). -->
 <div class="c22-examples">
 
   <div class="c22-example">
@@ -18,8 +18,13 @@
   </div>
 
   <div class="c22-example">
-    <span class="c22-example-label">Gestapelt — gestapelte Flächen nicht verfügbar; nächstes Muster: gestapelte Balken (<code>type: "stacked"</code>, <code>legend: true</code>)</span>
-    <div class="mx-auto w-full max-w-md" data-chart='{"type":"stacked","legend":true,"unit":" €","labels":["Jan","Feb","Mär","Apr","Mai","Jun"],"series":[{"name":"Abos","data":[2400,2600,2900,3100,3300,3600]},{"name":"Einzelkäufe","data":[1500,1700,1600,1900,1800,2100]},{"name":"Schulungen","data":[700,800,900,900,1100,1200]}]}'></div>
+    <span class="c22-example-label">Zwei Serien überlagert (<code>area: true</code>, <code>legend: true</code>)</span>
+    <div class="mx-auto w-full max-w-md" data-chart='{"type":"smooth","area":true,"legend":true,"unit":" Besuche","labels":["Jan","Feb","Mär","Apr","Mai","Jun"],"series":[{"name":"Desktop","data":[1860,3050,2370,1730,2090,2140]},{"name":"Mobil","data":[800,2000,1200,1900,1300,1400]}]}'></div>
+  </div>
+
+  <div class="c22-example">
+    <span class="c22-example-label">Gestapelt (<code>area: "stacked"</code>, <code>legend: true</code>, <code>tipTotal: true</code>)</span>
+    <div class="mx-auto w-full max-w-md" data-chart='{"type":"smooth","area":"stacked","axis":true,"legend":true,"tipTotal":true,"unit":" €","labels":["Jan","Feb","Mär","Apr","Mai","Jun"],"series":[{"name":"Abos","data":[2400,2600,2900,3100,3300,3600]},{"name":"Einzelkäufe","data":[1500,1700,1600,1900,1800,2100]},{"name":"Schulungen","data":[700,800,900,900,1100,1200]}]}'></div>
   </div>
 
 </div>

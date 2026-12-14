@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Charts (T-24): bars that run to the right, `"orientation": "horizontal"` on `bar`/`bars`/`stacked` (categories down
+  the left, long names get up to a third of the width, the box grows with the number of categories); stacked areas,
+  `"area": "stacked"` on `line`/`smooth` (one band per series, tooltip top series first); `"area": true` now fills
+  every series, not only a single one. The full pie was already there (`type: "pie"`, `inner: 0`); the donut header
+  said otherwise and is corrected. Browser checks for geometry and tooltip, three mutations red.
 - Pure token file per pack, `c22-tokens-<pack>.css` (T-21): the build writes it next to every compiled pack. Only the
   custom properties on the root and on `html.dark` plus the embedded Inter, about 12 KB instead of about 450 KB, and no
   classes, so a page C22 does not own (an auth gateway's login page) can take the values without its `.card` or

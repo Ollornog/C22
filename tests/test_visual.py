@@ -721,6 +721,51 @@ def verhalten(r: Report, b: Browser, basis: str) -> None:
     })""")
     r.check("Diagramm: schmaler gezogen bleiben Höhe und Schrift", abs(schmal["b"] - 400) < 1 and abs(schmal["h"] - 160) < 1
             and abs(schmal["t"] - c["text"]) < 1, str(schmal))
+
+    # T-24: bars that run to the right, overlapping and stacked areas — drawn from the data, not just present.
+    q = s.js("""(() => {
+      const alle = [...document.querySelectorAll('[data-chart]')].map(e => [e, JSON.parse(e.dataset.chart)]);
+      const finde = f => (alle.find(([, c]) => f(c)) || [])[0];
+      const quer = finde(c => c.orientation === 'horizontal' && c.type === 'bar');
+      const qs = finde(c => c.orientation === 'horizontal' && c.type === 'stacked');
+      const stapel = finde(c => c.area === 'stacked');
+      const zwei = finde(c => c.area === true && c.series.length > 1);
+      const box = r => r.getBBox();
+      const balken = [...quer.querySelectorAll('rect[data-cat]')].map(box);
+      const daten = JSON.parse(quer.dataset.chart).series[0].data;
+      // Longest value = widest bar, every bar starts at the same x, rows go down in the order of the labels.
+      const breit = balken.map(b => b.width), max = Math.max(...daten);
+      const quer_ok = balken.length === daten.length && new Set(balken.map(b => b.x.toFixed(1))).size === 1
+        && breit.indexOf(Math.max(...breit)) === daten.indexOf(max) && balken.every((b, i) => i === 0 || b.y > balken[i - 1].y)
+        && Math.abs(breit[1] / breit[0] - daten[1] / daten[0]) < 0.02;
+      // Stacked across: the pieces of one row sit end to end.
+      const reihe = [...qs.querySelectorAll('rect[data-cat="1"]')].map(box);
+      const quer_stapel = reihe.length === 3 && reihe.every((b, i) => i === 0 || Math.abs(b.x - (reihe[i - 1].x + reihe[i - 1].width)) < 0.2);
+      // Tooltip over a row names every series, the top one first, with the sum.
+      qs.querySelectorAll('[data-hit]')[1].dispatchEvent(new PointerEvent('pointerenter'));
+      const tipQ = qs.querySelector('.chart-tooltip');
+      const tipZeilen = [...tipQ.querySelectorAll('.chart-tooltip-item .chart-tooltip-label')].map(e => e.textContent);
+      // Stacked areas: one filled band per series, the top line at the sum of the series.
+      const sc = JSON.parse(stapel.dataset.chart);
+      const baender = [...stapel.querySelectorAll('path[fill-opacity]')];
+      const linien = [...stapel.querySelectorAll('path[fill="none"]')];
+      const summeLetzte = sc.series.reduce((a, se) => a + se.data[sc.series[0].data.length - 1], 0);
+      const oben = linien[linien.length - 1].getBBox(), unten = linien[0].getBBox();
+      stapel.querySelectorAll('[data-hit]')[2].dispatchEvent(new PointerEvent('pointerenter'));
+      const tipS = stapel.querySelector('.chart-tooltip');
+      const tipS_erste = tipS.querySelector('.chart-tooltip-item .chart-tooltip-label').textContent;
+      return { quer_ok, quer_stapel, tipZeilen, tipQ: tipQ.style.opacity, letzte: JSON.parse(qs.dataset.chart).series.at(-1).name,
+               baender: baender.length, serien: sc.series.length, obenUeber: oben.y < unten.y,
+               summe: tipS.querySelector('.chart-tooltip-total')?.textContent || '', summeLetzte, tipS_erste,
+               zweiFlaechen: zwei.querySelectorAll('path[fill-opacity]').length, zweiSerien: JSON.parse(zwei.dataset.chart).series.length };
+    })()""")
+    r.check("Balken quer: gleicher Anfang, Länge nach Wert, Zeilen in der Reihenfolge der Kategorien", q["quer_ok"], str(q))
+    r.check("Balken quer gestapelt: die Stücke einer Zeile liegen Ende an Ende", q["quer_stapel"], str(q))
+    r.check("Balken quer: der Tooltip nennt jede Serie, die oberste zuerst",
+            q["tipQ"] == "1" and len(q["tipZeilen"]) == 3 and q["tipZeilen"][0] == q["letzte"], str(q))
+    r.check("Flächen gestapelt: ein Band je Serie, die oberste Linie liegt über der untersten, Tooltip mit Summe",
+            q["baender"] == q["serien"] == 3 and q["obenUeber"] and "Gesamt" in q["summe"], str(q))
+    r.check("Flächen mit zwei Serien: jede bekommt ihre Füllung", q["zweiFlaechen"] == q["zweiSerien"] == 2, str(q))
     s.sende("Page.close")
 
 
