@@ -1956,6 +1956,59 @@ def dmb_bausteine(r: Report, b: Browser, basis: str) -> None:
             z.get("loading", {}).get("busy") == "true" and z.get("error", {}).get("alarm") and z.get("error", {}).get("knopf"), str(z))
 
 
+HANDY_FORM = """(() => {
+  const box = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+  const shown = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+  const out = [];
+  for (const ws of document.querySelectorAll('.workspace[data-form="phone"]')) {
+    const w = box(ws), screen = ws.dataset.screen;
+    const n = { nav2: ws.querySelector(':scope > .workspace-nav[data-level="2"]'), nav3: ws.querySelector(':scope > .workspace-nav[data-level="3"]'),
+                window: ws.querySelector(':scope > .workspace-windows') };
+    const bar = ws.querySelector(':scope > .tab-bar'), fab = ws.querySelector(':scope > .btn[data-fab]'), top = ws.querySelector(':scope > .workspace-top');
+    const panel = ws.querySelector('.context-menu > [data-cm-panel]');
+    const rows = [...ws.querySelectorAll('.workspace-item, .workspace-tree li > div, .tab-bar > button, .context-menu [role=menuitem]')].filter(shown).map(e => Math.round(box(e).h));
+    out.push({ screen,
+      only: Object.entries(n).every(([k, e]) => shown(e) === (k === screen)),
+      full: shown(n[screen]) && Math.abs(box(n[screen]).l - w.l) < 1.5 && Math.abs(box(n[screen]).r - w.r) < 1.5,
+      under: shown(n[screen]) && box(n[screen]).t >= box(top).b - 1 && box(n[screen]).b <= box(bar).t + 1,
+      bar: shown(bar) && getComputedStyle(bar).position === 'static' && Math.abs(box(bar).b - w.b) < 1.5,
+      fab: shown(fab) && Math.abs(box(fab).w - box(fab).h) < 1 && box(fab).w >= 48 && box(fab).b <= box(bar).t && box(fab).r <= w.r,
+      rows, low: rows.filter(h => h < 48),
+      sheet: panel ? { bottom: Math.abs(box(panel).b - w.b) < 1.5, wide: Math.abs(box(panel).l - w.l) < 1.5 && Math.abs(box(panel).r - w.r) < 1.5,
+                       dim: getComputedStyle(panel.parentElement).backgroundColor !== 'rgba(0, 0, 0, 0)' && Math.abs(box(panel.parentElement).t - w.t) < 1.5,
+                       straight: panel.scrollWidth <= panel.clientWidth } : null });
+  }
+  const plain = [...document.querySelectorAll('.workspace:not([data-form])')].find(shown);
+  const nav1 = plain && plain.querySelector(':scope > .workspace-nav[data-level="1"]');
+  return { out, plainNav1: nav1 ? Math.round(box(nav1).w) : -1 };
+})()"""
+
+
+def handy_form(r: Report, b: Browser, basis: str) -> None:
+    """T-30 (UnderDoc T-105): data-form="phone" makes the workspace screens and a bottom bar below md, nothing else."""
+    s = b.seite(390, 844)
+    s.geh(f"{basis}/blocks.html?pack=underdoc&theme=light&lang=de")
+    w = s.js(HANDY_FORM)
+    s.sende("Page.close")
+    out = w["out"]
+    r.check("Handy-Form: vier Beispiele, je ein Bildschirm (nav2, nav3 oder Fenster) und nur der", len(out) == 4 and all(x["only"] for x in out), str(out))
+    r.check("Handy-Form: der Bildschirm füllt die Breite, zwischen Kopf und Leiste", all(x["full"] and x["under"] for x in out), str(out))
+    r.check("Handy-Form: die Leiste unten liegt im Raster, am unteren Rand", all(x["bar"] for x in out), str(out))
+    r.check("Handy-Form: das runde Plus liegt über der Leiste, rund und mindestens 48 px", all(x["fab"] for x in out), str(out))
+    r.check("Handy-Form: jede Zeile, jeder Eintrag der Leiste und des Sheets ist mindestens 48 px hoch",
+            all(x["rows"] and not x["low"] for x in out), str([(x["screen"], x["low"]) for x in out]))
+    sheets = [x["sheet"] for x in out if x["sheet"]]
+    r.check("Handy-Form: das Kontextmenü ist ein Sheet von unten über die ganze Breite, der Rest abgedunkelt, nichts scrollt seitlich",
+            len(sheets) == 1 and all(sheets[0].values()), str(sheets))
+    r.check("Handy-Form: ein Arbeitsbereich ohne data-form behält nav1 als Spalte (nichts ändert sich ohne das Attribut)",
+            w["plainNav1"] > 40, str(w["plainNav1"]))
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/blocks.html?pack=underdoc&theme=light&lang=de")
+    breit = s.js("""[...document.querySelectorAll('.workspace[data-form="phone"]')].map(ws => getComputedStyle(ws.querySelector(':scope > .tab-bar')).display + ' ' + getComputedStyle(ws.querySelector(':scope > .btn[data-fab]')).position)""")
+    s.sende("Page.close")
+    r.check("Handy-Form: ab md gilt sie nicht (Leiste weg, Plus wie überall fest)", breit == ["none fixed"] * 4, str(breit))
+
+
 GEFAHRENBEREICH = """(() => {
   const feld = document.getElementById('c22-dz-a-feld'), knopf = feld.form.querySelector('button[type=submit]');
   const tippe = v => { feld.value = v; feld.dispatchEvent(new Event('input', { bubbles: true })); return knopf.disabled; };
@@ -2156,6 +2209,7 @@ def main() -> int:
                     dmb_bausteine(r, b, basis)
                     gefahrenbereich(r, b, basis)
                     anmeldung(r, b, basis)
+                    handy_form(r, b, basis)
         except BrowserFehler as fehler:
             r.check("Browser läuft durch", False, str(fehler))
         finally:
