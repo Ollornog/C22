@@ -4368,6 +4368,164 @@
     .comment-anchor > [data-comment] { inset-inline-end: calc(var(--spacing) * -4); }
   }
 
+  /* The phone form of the workspace (T-30, for UnderDoc T-105): screens and a bottom bar instead of columns laid over the
+     window. Only with data-form="phone" on .workspace and only below md, so nothing else changes: whoever leaves the
+     attribute out keeps the phone form above.
+     - Row 1 is .workspace-top as the head of the screen: Back, a title (h2) that cuts off with dots, actions at the end.
+     - Row 2 is one screen, chosen by data-screen on .workspace: "nav2", "nav3" or "window". nav2 and nav3 each fill the
+       width, nav2 with its entries as rows (icon beside the text), and nav1 is gone.
+     - Row 3 is a nav.tab-bar, inside the grid instead of fixed to the viewport.
+     - A .btn[data-fab] floats at the bottom end of the screen, round, above the bar.
+     - A .context-menu is a sheet from the bottom over a dimmed screen; the app leaves out the place of its panel.
+     - Every entry, row and menu entry is at least 48px high (a thumb), and the lists keep room below their end, so the
+       round button never covers the last entry. */
+  @media (width < 48rem) {
+    .workspace[data-form='phone'] {
+      --workspace-phone-nav1: 0px;
+      --workspace-phone-head: calc(var(--spacing) * 13);
+      --workspace-phone-row: calc(var(--spacing) * 12);
+      --workspace-phone-room: calc(var(--spacing) * 22);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--workspace-phone-head) minmax(0, 1fr) auto;
+      padding-bottom: 0;
+    }
+    .workspace[data-form='phone'] > .workspace-top {
+      grid-column: 1;
+      justify-content: flex-start;
+      gap: calc(var(--spacing) * 1);
+      padding-inline: calc(var(--spacing) * 2);
+      border-inline-end: 0;
+    }
+    .workspace[data-form='phone'] > .workspace-top > h2 {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-semibold);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .workspace[data-form='phone'] > .workspace-top > h2:first-child { padding-inline-start: calc(var(--spacing) * 3); }
+    /* The search of a screen sits in its head and takes the width the title would. */
+    .workspace[data-form='phone'] > .workspace-top > form { display: block; flex: 1 1 auto; min-width: 0; }
+    .workspace[data-form='phone'] > .workspace-nav[data-level='1'] { display: none; }
+    .workspace[data-form='phone'] > .workspace-nav:is([data-level='2'], [data-level='3']) {
+      position: relative;
+      inset: auto;
+      z-index: auto;
+      grid-column: 1;
+      grid-row: 2;
+      display: none;
+      width: auto;
+      padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+      border-inline-end: 0;
+      box-shadow: none;
+    }
+    .workspace[data-form='phone'][data-screen='nav2'] > .workspace-nav[data-level='2'],
+    .workspace[data-form='phone'][data-screen='nav3'] > .workspace-nav[data-level='3'] { display: flex; }
+    .workspace[data-form='phone'] > .workspace-windows { grid-column: 1; grid-row: 2; }
+    .workspace[data-form='phone']:not([data-screen='window']) > .workspace-windows { display: none; }
+    /* nav2 as a screen: its entries are rows again, as at step 3. */
+    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] .workspace-item {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: calc(var(--spacing) * 3);
+      padding-inline: calc(var(--spacing) * 3);
+      font-size: var(--text-base);
+      text-align: start;
+    }
+    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] .workspace-item > span:not(.avatar) { width: auto; flex: 1 1 auto; }
+    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] .workspace-item > :is(.badge, [data-pin]) { display: inline-flex; }
+    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] :is(.workspace-label, header:where(:not(.item > header, .timeline > li > header))) {
+      justify-content: flex-start;
+      padding-inline: calc(var(--spacing) * 3);
+    }
+    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] :is(.workspace-label, header:where(:not(.item > header, .timeline > li > header))) > span,
+    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] header:where(:not(.item > header, .timeline > li > header)) > .btn > span { display: inline; }
+    /* Rows for a thumb. */
+    .workspace[data-form='phone'] .workspace-item,
+    .workspace[data-form='phone'] .workspace-tree :where(li, .dropgap) > div:not(:has(> hr:only-child)) { min-height: var(--workspace-phone-row); }
+    .workspace[data-form='phone'] .workspace-tree :where(li, .dropgap) > div > :is(a, button):not([data-toggle]) { align-self: stretch; font-size: var(--text-base); }
+    .workspace[data-form='phone'] .workspace-tree [data-toggle] { width: calc(var(--spacing) * 9); height: var(--workspace-phone-row); }
+    .workspace[data-form='phone'] > .workspace-nav > div { padding-bottom: var(--workspace-phone-room); scroll-padding-bottom: var(--workspace-phone-room); }
+    .workspace[data-form='phone'] .workspace-main > section { padding-bottom: var(--workspace-phone-room); scroll-padding-bottom: var(--workspace-phone-room); }
+    /* The head of the document stands at the start of the page and scrolls with it (path, title, description, sections
+       and tags); the tools are in a menu of the head of the screen. It is the window head's markup, moved into the
+       section: the button of the mode, a row with the path and the marks, the title, the description. */
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child { margin-bottom: calc(var(--spacing) * 4); }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--spacing) * 1.5);
+    }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child > div > .breadcrumb { flex: 1 0 100%; min-width: 0; font-size: var(--text-xs); }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child > div > [data-fill] { display: none; }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child > :is(h1, h2) {
+      margin: calc(var(--spacing) * 1.5) 0 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-2xl);
+      font-weight: var(--font-weight-heading);
+      letter-spacing: var(--tracking-heading);
+      line-height: var(--leading-tight);
+      overflow-wrap: anywhere;
+    }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child > p { margin: calc(var(--spacing) * 1) 0 0; color: var(--muted-foreground); font-size: var(--text-sm); }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child:has(> [data-mode]) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--spacing) * 2.5); }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child > [data-mode] { grid-row: 1 / span 2; align-self: start; width: var(--workspace-phone-row); height: var(--workspace-phone-row); }
+    .workspace[data-form='phone'] .workspace-main > section > header:first-child:has(> [data-mode]) > :not([data-mode]) { grid-column: 2; }
+    /* The bar at the bottom sits in the grid, so the screen above it ends where the bar begins. */
+    .workspace[data-form='phone'] > .tab-bar { position: static; grid-column: 1; grid-row: 3; }
+    .workspace[data-form='phone'] > .tab-bar > :is(a, button) { min-height: var(--workspace-phone-row); }
+    /* The round button, at the bottom end of the screen. */
+    .workspace[data-form='phone'] > .btn[data-fab] {
+      position: static;
+      z-index: 25;
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+      justify-self: end;
+      width: calc(var(--spacing) * 14);
+      height: calc(var(--spacing) * 14);
+      min-height: 0;
+      margin: calc(var(--spacing) * 4);
+      padding: 0;
+      box-shadow: var(--shadow-lg);
+    }
+    .workspace[data-form='phone'] > .btn[data-fab] > svg { width: 1.5rem; height: 1.5rem; }
+    /* Over a document it stands above the status line of the window. */
+    .workspace[data-form='phone'][data-screen='window'] > .btn[data-fab] { margin-bottom: calc(var(--spacing) * 12); }
+    /* A sheet: the context menu comes up from the bottom over a dimmed screen. */
+    .workspace[data-form='phone'] .context-menu:has(> [data-cm-panel]) {
+      position: absolute;
+      inset: 0;
+      z-index: var(--z-context);
+      background-color: color-mix(in oklch, var(--foreground) 40%, transparent);
+    }
+    .workspace[data-form='phone'] .context-menu > [data-cm-panel] {
+      position: absolute;
+      inset: auto 0 0;
+      width: auto;
+      max-height: 85%;
+      padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 4 + env(safe-area-inset-bottom));
+      border-start-start-radius: var(--radius-xl);
+      border-start-end-radius: var(--radius-xl);
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    .workspace[data-form='phone'] .context-menu > [data-cm-panel] > hr { margin-inline: 0; }
+    .workspace[data-form='phone'] .context-menu > [data-cm-panel] > [role='heading'] { padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4); font-size: var(--text-base); font-weight: var(--font-weight-semibold); }
+    .workspace[data-form='phone'] .context-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
+      gap: calc(var(--spacing) * 3.5);
+      min-height: var(--workspace-phone-row);
+      padding-inline: calc(var(--spacing) * 4);
+      border-radius: 0;
+      font-size: var(--text-base);
+    }
+    .workspace[data-form='phone'] .context-menu > [data-cm-panel] > :is(section, div:not([role])) { padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4); }
+  }
+
   /* On paper only the window: head and content, without tools, columns, tabs or drawer. */
   @media print {
     .workspace { display: block; height: auto; overflow: visible; }

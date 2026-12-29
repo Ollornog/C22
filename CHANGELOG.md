@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Phone form of the workspace (T-30, from UnderDoc T-105): `data-form="phone"` on `.workspace` turns it, below md only,
+  into screens (`data-screen="nav2|nav3|window"`, each the full width) with `.workspace-top` as the head of the screen,
+  `nav.tab-bar` as the bottom row of the grid, a round `.btn[data-fab]` above it and the `.context-menu` as a sheet from
+  the bottom. Rows, entries of the bar and of the sheet are at least 48px high. Opt-in: without the attribute, and from
+  md on, nothing changes. Block "Arbeitsbereich am Handy", browser check `handy_form`; mutations red.
+
 - Sign-in and sign-up blocks for an auth gateway (T-23, modelled on TinySesam): all ways (password, passkey, a provider,
   one-time code, approval on another device), the states error / loading / locked / success in words and with an icon,
   sign-up closed and by invitation, forgot password (request, sent, new password). Labels, `autocomplete`,
