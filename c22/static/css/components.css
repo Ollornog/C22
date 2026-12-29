@@ -4494,6 +4494,16 @@
       box-shadow: var(--shadow-lg);
     }
     .workspace[data-form='phone'] > .btn[data-fab] > svg { width: 1.5rem; height: 1.5rem; }
+    /* A message stands above the bar, at the bottom of the screen, so it never covers the bar. */
+    .workspace[data-form='phone'] > .toaster {
+      position: static;
+      z-index: 50;
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+      justify-self: center;
+      translate: none;
+    }
     /* Over a document it stands above the status line of the window. */
     .workspace[data-form='phone'][data-screen='window'] > .btn[data-fab] { margin-bottom: calc(var(--spacing) * 12); }
     /* A sheet: the context menu comes up from the bottom over a dimmed screen. */

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Phone form: a message (`.toaster`) inside the workspace stands above the bottom bar instead of on it, so a tap on the
+  bar is never caught by it (T-30, from UnderDoc T-105).
 - Phone form of the workspace (T-30, from UnderDoc T-105): `data-form="phone"` on `.workspace` turns it, below md only,
   into screens (`data-screen="nav2|nav3|window"`, each the full width) with `.workspace-top` as the head of the screen,
   `nav.tab-bar` as the bottom row of the grid, a round `.btn[data-fab]` above it and the `.context-menu` as a sheet from
