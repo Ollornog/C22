@@ -1972,6 +1972,7 @@ HANDY_FORM = """(() => {
       full: shown(n[screen]) && Math.abs(box(n[screen]).l - w.l) < 1.5 && Math.abs(box(n[screen]).r - w.r) < 1.5,
       under: shown(n[screen]) && box(n[screen]).t >= box(top).b - 1 && box(n[screen]).b <= box(bar).t + 1,
       bar: shown(bar) && getComputedStyle(bar).position === 'static' && Math.abs(box(bar).b - w.b) < 1.5,
+      toast: (t => t ? shown(t) && box(t).b <= box(bar).t + 0.5 && box(t).l >= w.l - 0.5 && box(t).r <= w.r + 0.5 : null)(ws.querySelector(':scope > .toaster')),
       fab: shown(fab) && Math.abs(box(fab).w - box(fab).h) < 1 && box(fab).w >= 48 && box(fab).b <= box(bar).t && box(fab).r <= w.r,
       rows, low: rows.filter(h => h < 48),
       sheet: panel ? { bottom: Math.abs(box(panel).b - w.b) < 1.5, wide: Math.abs(box(panel).l - w.l) < 1.5 && Math.abs(box(panel).r - w.r) < 1.5,
@@ -1997,6 +1998,8 @@ def handy_form(r: Report, b: Browser, basis: str) -> None:
     r.check("Handy-Form: das runde Plus liegt über der Leiste, rund und mindestens 48 px", all(x["fab"] for x in out), str(out))
     r.check("Handy-Form: jede Zeile, jeder Eintrag der Leiste und des Sheets ist mindestens 48 px hoch",
             all(x["rows"] and not x["low"] for x in out), str([(x["screen"], x["low"]) for x in out]))
+    toasts = [x["toast"] for x in out if x["toast"] is not None]
+    r.check("Handy-Form: eine Meldung (.toaster) steht über der Leiste, nicht auf ihr", toasts == [True], str(toasts))
     sheets = [x["sheet"] for x in out if x["sheet"]]
     r.check("Handy-Form: das Kontextmenü ist ein Sheet von unten über die ganze Breite, der Rest abgedunkelt, nichts scrollt seitlich",
             len(sheets) == 1 and all(sheets[0].values()), str(sheets))
