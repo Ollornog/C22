@@ -2,7 +2,7 @@
 id: T-12
 type: Task
 title: Adapter für Go-Vorlagen
-status: offen
+status: erledigt
 milestone: M-2
 tags: [adapter, go]
 created: 2026-11-06
@@ -39,3 +39,7 @@ Eine zweite Go-App gibt es jetzt (EightPerDay). Sie schreibt das kanonische HTML
 keine Schicht für Brotkrume, Baum oder Inhaltsverzeichnis; ihr Bedarf war nur Bausteine, und die liefert C22 (T-15). Beide
 Apps prüfen jede Klasse gegen das Stylesheet. Die Schicht lohnt sich erst, wenn zwei Apps dieselben Go-Helfer kopieren;
 bis dahin bleibt der Eintrag offen.
+
+## Stand (2026-12-31)
+
+Closed (backlog diet): the layer waits for two Go apps copying the same helpers; no app does. Reopen when a second app copies them.

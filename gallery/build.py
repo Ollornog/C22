@@ -288,7 +288,7 @@ def tags(bc: bool, sh: bool, custom: bool) -> str:
 
 def doclinks(slug: str, bc: bool, sh: bool) -> str:
     link = ('<a class="text-muted-foreground hover:text-foreground text-xs font-medium" '
-            'target="_blank" rel="noreferrer" onclick="event.stopPropagation()" '
+            'target="_blank" rel="noreferrer" '
             'href="{href}">{label}</a>')
     lnks = []
     if bc:
@@ -358,13 +358,17 @@ def section(slug: str, num: int, title: str, body: str | None, *, first: bool,
     demo = (normalisiere_assets(letter_labels(strip_title_comment(body))) if done
             else f'<p class="text-muted-foreground text-sm italic">{t("not_built")}</p>')
     code_block = (
+        # The doc links sit beside the <summary>, not in it: a link inside a summary is a nested
+        # interactive element (T: C22 gallery code-fold).
+        f'<div class="relative">'
         f'<details>'
         f'<summary class="flex cursor-pointer select-none list-none items-center justify-between gap-4 px-4 py-2 [&::-webkit-details-marker]:hidden">'
         f'<span class="text-muted-foreground hover:text-foreground text-xs font-medium">{t("code")}</span>'
-        f'{code_extra}'
         f'</summary>'
         f'<pre class="bg-muted/40 overflow-x-auto rounded-b-xl p-4 text-xs leading-relaxed"><code>{html.escape(body.strip())}</code></pre>'
         f'</details>'
+        f'<div class="absolute right-4 top-2">{code_extra}</div>'
+        f'</div>'
     ) if done else ""
     mt = "2rem" if first else GAP
     num_badge = f'<span class="tabular-nums text-muted-foreground">{num}.</span>'

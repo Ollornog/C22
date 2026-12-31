@@ -77,6 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Gallery: the Basecoat / shadcn links of a code fold no longer sit inside the `<summary>` (a link there is a nested
+  interactive element); they stand beside it.
 - ci: Dependabot pip jobs work again. The `registries:` block (PyPI as the only Python index) is removed: any
   configured registry switches on `reject-external-code`, and dependabot-core's pip file parser then aborts every
   job with `unexpected_external_code`, so no pip update PR was opened. Guard against dependabot-core#12260 dropped.
