@@ -3492,7 +3492,7 @@
     cursor: pointer;
   }
   .workspace-item > svg { width: 1.0625rem; height: 1.0625rem; }
-  .workspace-item > span:not(.avatar) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .workspace-item > span:not(.avatar, .badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .workspace-item > .avatar { flex: none; }
   .workspace-item:hover { background-color: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
   .workspace-item[aria-current]:not([aria-current='false']) {
@@ -3504,7 +3504,7 @@
   /* Kept open: the bar may be thicker than that of an entry only open for now (a layout pack sets the two apart; by
      default they are the same), so the difference is a shape, not a colour. */
   .workspace-item[aria-current]:not([aria-current='false'])[data-pinned] { box-shadow: inset var(--workspace-pinned-bar, 3px) 0 0 var(--primary); }
-  .workspace-item > .badge { margin-inline-start: auto; }
+  .workspace-item > .badge { margin-inline-start: auto; flex: none; }
   /* A group label inside a column, such as "Private". */
   .workspace-label {
     display: flex;
@@ -3539,7 +3539,7 @@
     font-size: var(--text-xs);
     text-align: center;
   }
-  .workspace-nav[data-step='1'] .workspace-item > span:not(.avatar) { width: 100%; }
+  .workspace-nav[data-step='1'] .workspace-item > span:not(.avatar, .badge) { width: 100%; }
   .workspace-nav[data-step='1'] :is(.workspace-label, header:where(:not(.item > header, .timeline > li > header))) > span,
   .workspace-nav[data-step='1'] .workspace-item > :is(.badge, [data-pin]) { display: none; }
   .workspace-nav:is([data-step='0'], [data-step='1']) :is(.workspace-label, header:where(:not(.item > header, .timeline > li > header))) { justify-content: center; padding-inline: 0; }
@@ -4351,7 +4351,7 @@
       text-align: center;
     }
     .workspace > .workspace-nav:is([data-level='1'], [data-level='2']) .workspace-item > svg:first-child { display: block; }
-    .workspace > .workspace-nav:is([data-level='1'], [data-level='2']) .workspace-item > span:not(.avatar) { display: block; width: 100%; }
+    .workspace > .workspace-nav:is([data-level='1'], [data-level='2']) .workspace-item > span:not(.avatar, .badge) { display: block; width: 100%; }
     .workspace > .workspace-nav:is([data-level='1'], [data-level='2']) :is(.workspace-label, header:where(:not(.item > header, .timeline > li > header))) { justify-content: center; padding-inline: 0; }
     .workspace > .workspace-nav:is([data-level='1'], [data-level='2']) :is(.workspace-label, header:where(:not(.item > header, .timeline > li > header))) > span,
     .workspace > .workspace-nav:is([data-level='1'], [data-level='2']) header:where(:not(.item > header, .timeline > li > header)) > .btn > span,
@@ -4454,7 +4454,7 @@
       font-size: var(--text-base);
       text-align: start;
     }
-    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] .workspace-item > span:not(.avatar) { width: auto; flex: 1 1 auto; }
+    .workspace[data-form='phone'] > .workspace-nav[data-level='2'] .workspace-item > span:not(.avatar, .badge) { width: auto; flex: 1 1 auto; }
     .workspace[data-form='phone'] > .workspace-nav[data-level='2'] .workspace-item > :is(.badge, [data-pin]) { display: inline-flex; }
     .workspace[data-form='phone'] > .workspace-nav[data-level='2'] :is(.workspace-label, header:where(:not(.item > header, .timeline > li > header))) {
       justify-content: flex-start;

@@ -2077,6 +2077,29 @@ def nachtrag_t16(r: Report, b: Browser, basis: str) -> None:
             and st["deckkraft"] == "1" and st["text"] == "1" and st["eintrag"] == "dashed" and st["eintragWort"] == "Demo", str(st))
 
 
+DEMO_KAPSEL = """(() => {
+  // Below md nav2 opens over the window (data-nav-open); open it so the row has a width.
+  document.querySelectorAll('.workspace').forEach(w => w.setAttribute('data-nav-open', ''));
+  const zeilen = [...document.querySelectorAll('.workspace > .workspace-nav .workspace-item[data-demo]')].filter(z => z.getBoundingClientRect().width > 0);
+  return zeilen.map(z => {
+    const k = z.querySelector('.badge'), n = z.querySelector(':scope > span:not(.badge)');
+    return { name: n.textContent, zeile: z.getBoundingClientRect().width, kapsel: k.getBoundingClientRect().width,
+             abgeschnitten: n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow !== 'ellipsis', sichtbar: n.clientWidth > 0, inhalt: k.scrollWidth <= k.clientWidth + 1 };
+  });
+})()"""
+
+
+def demo_kapsel(r: Report, b: Browser, basis: str) -> None:
+    """The "Demo" badge of a demo entry in nav2 shrinks to its text (also on a phone); the name keeps the rest, not cut."""
+    for breite in (390, 1280):
+        s = b.seite(breite, 900)
+        s.geh(f"{basis}/blocks.html?pack=vega&theme=light&lang=de")
+        w = s.js(DEMO_KAPSEL)
+        s.sende("Page.close")
+        r.check(f"Demo-Kapsel in nav2 ({breite}px): schmaler als ein Drittel der Zeile, Text ganz sichtbar, der Name behält den Rest (ohne Ellipse nie abgeschnitten)",
+                len(w) >= 1 and all(x["kapsel"] < x["zeile"] / 3 and x["inhalt"] and x["sichtbar"] and not x["abgeschnitten"] for x in w), str(w))
+
+
 FARBE_UND_FORM = """(() => {
   const st = getComputedStyle(document.documentElement);
   // Colours are compared as the browser resolves them (the layer is written as in its source, the pack minified).
@@ -2256,6 +2279,7 @@ def main() -> int:
                     dmb_bausteine(r, b, basis)
                     gefahrenbereich(r, b, basis)
                     nachtrag_t16(r, b, basis)
+                    demo_kapsel(r, b, basis)
                     anmeldung(r, b, basis)
                     handy_form(r, b, basis)
         except BrowserFehler as fehler:

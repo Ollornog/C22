@@ -84,6 +84,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The "Demo" badge of an entry in nav2 (`.workspace-item > .badge`) no longer takes the row: the rules for the entry's name
+  (`> span:not(.avatar)`: ellipsis, `width: 100%`, `display: block` below md) matched the badge too and stretched it; they
+  now leave `.badge` out and the badge keeps its own width (`flex: none`), so the name gets the rest, with an ellipsis.
+  Browser check `demo_kapsel` (390 and 1280 px); example "Operations" in the workspace block.
 - Gallery: the Basecoat / shadcn links of a code fold no longer sit inside the `<summary>` (a link there is a nested
   interactive element); they stand beside it.
 - ci: Dependabot pip jobs work again. The `registries:` block (PyPI as the only Python index) is removed: any
