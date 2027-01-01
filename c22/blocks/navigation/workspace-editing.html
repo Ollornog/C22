@@ -93,6 +93,59 @@ VLAN 10, für Arbeitsplätze und Drucker.</textarea>
     </div>
   </div>
   <div class="c22-example">
+    <span class="c22-example-label">Griff: Seite wählen (ein Block auf eine andere Seite verschieben: das Menü des Griffs zeigt ein Suchfeld und die Liste der Seiten wie die Befehlspalette; Tippen filtert, der Pfeil links führt zurück ins Menü; kein Auswahlfeld in einer Zeile)</span>
+    <div class="w-full rounded-lg border px-14 py-6">
+      <article class="typeset" data-width="slim">
+        <div data-block>
+          <div class="dropdown-menu editor-handle" id="ed-pg" data-dropdown-menu-initialized="true">
+            <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" id="ed-pg-t" aria-label="Block b1" aria-haspopup="menu" aria-controls="ed-pg-p" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icon-lu="grip-vertical" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></button>
+            <div id="ed-pg-p" data-popover aria-hidden="false" class="w-72 max-w-[92vw] p-0">
+              <div class="command" id="ed-pg-c" aria-label="Seite wählen">
+                <header>
+                  <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="Zurück zum Menü"><svg data-icon-lu="chevron-left" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <input type="text" id="ed-pg-i" placeholder="Seite suchen …" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" role="combobox" aria-expanded="true" aria-controls="ed-pg-m">
+                </header>
+                <div role="menu" id="ed-pg-m" aria-orientation="vertical" data-empty="Keine Seite gefunden.">
+                  <div role="group" aria-labelledby="ed-pg-h">
+                    <span role="heading" id="ed-pg-h">Block #b1 verschieben nach</span>
+                    <div role="menuitem" data-filter="Schrankübersicht" data-keywords="Betrieb › Netzwerk"><svg data-icon-lu="file-text" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><div><span>Schrankübersicht</span><small>Betrieb › Netzwerk</small></div></div>
+                    <div role="menuitem" data-filter="Runbook Ausfall" data-keywords="Betrieb › Notfall"><svg data-icon-lu="file-text" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><div><span>Runbook Ausfall</span><small>Betrieb › Notfall</small></div></div>
+                    <div role="menuitem" data-filter="Übergabe" data-keywords="Betrieb"><svg data-icon-lu="file-text" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><div><span>Übergabe</span><small>Betrieb</small></div></div>
+                    <div role="menuitem" data-filter="Netzplan" data-keywords="Projekte › Turm 50 m"><svg data-icon-lu="file-text" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><div><span>Netzplan</span><small>Projekte › Turm 50 m</small></div></div>
+                    <div role="menuitem" data-filter="Stromversorgung" data-keywords="Projekte › Turm 50 m"><svg data-icon-lu="file-text" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><div><span>Stromversorgung</span><small>Projekte › Turm 50 m</small></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h2 class="text-lg font-semibold">Büro</h2>
+        </div>
+        <p data-block>VLAN 10, für Arbeitsplätze und Drucker.</p>
+      </article>
+      <div class="h-72"></div>
+    </div>
+  </div>
+  <div class="c22-example">
+    <span class="c22-example-label">Fakten-Panel: Einbettungen mit Art-Wort (vor jedem Eintrag ein kurzes, gedämpftes Wort: Block, Teil, Abschnitt, Wert; in einer eigenen Spalte, die Einträge fluchten; keine zweite Farbe, keine Kapsel)</span>
+    <div class="w-full overflow-hidden rounded-lg border">
+      <div class="flex h-96 flex-col"><main class="workspace-main flex-1">
+        <header>
+          <h1>VLAN-Liste</h1>
+        </header>
+        <section>
+          <article class="typeset" data-width="slim"><p>Die Ports: <span data-part="Teil #b2.t1" data-framed>zwei Kernswitches</span>.</p></article>
+        </section>
+        <aside data-drawer id="ed-kd" aria-label="Fakten der Seite">
+          <header>Fakten der Seite<button type="button" class="btn" data-variant="ghost" data-size="icon-sm" data-drawer-toggle="ed-kd" aria-label="Schließen"><svg data-icon-lu="x" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
+          <h3>Metadaten</h3>
+          <dl><dt>Typ</dt><dd>Seite</dd><dt>Ort</dt><dd>Betrieb › Netzwerk</dd></dl>
+          <h3>Eingebettet</h3>
+          <dl data-kinds><dt>Block</dt><dd><a href="#">Netzplan · #b2</a></dd><dt>Teil</dt><dd><a href="#">Stromversorgung · #b4.t2</a></dd><dt>Abschnitt</dt><dd><a href="#">Runbook Ausfall · Übergabe</a></dd><dt>Wert</dt><dd><a href="#">Anzahl der Ports · 48</a></dd></dl>
+        </aside>
+      </main></div>
+    </div>
+  </div>
+  <div class="c22-example">
     <span class="c22-example-label">Seiten-Editor (die Leiste als Zeile des Fensters zwischen Kopf und Inhalt; ein Block, der anderswo verwendet wird, fragt an Ort und Stelle; eine Einbettung als knapper Kasten)</span>
     <div class="w-full overflow-hidden rounded-lg border">
       <main class="workspace-main">

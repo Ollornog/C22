@@ -2033,6 +2033,50 @@ def gefahrenbereich(r: Report, b: Browser, basis: str) -> None:
     r.check("Gefahrenbereich: ohne JavaScript hält pattern + required den Wert fest", w["muster"], str(w))
 
 
+NACHTRAG_T16 = """(() => {
+  const sichtbar = e => !e.hidden && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none';
+  const feld = document.getElementById('ed-pg-i'), liste = document.getElementById('ed-pg-m');
+  const posten = () => [...liste.querySelectorAll('[role=menuitem]')].filter(sichtbar).map(e => e.dataset.filter);
+  const alle = posten().length;
+  feld.value = 'strom'; feld.dispatchEvent(new Event('input', { bubbles: true }));
+  const gefiltert = posten();
+  feld.value = 'gibtesnicht'; feld.dispatchEvent(new Event('input', { bubbles: true }));
+  const leer = posten().length;
+  const dl = document.querySelector('#ed-kd dl[data-kinds]'), dts = [...dl.querySelectorAll('dt')], dds = [...dl.querySelectorAll('dd')];
+  const meta = document.querySelector('#ed-kd dl:not([data-kinds]) dt');
+  const art = { worte: dts.map(d => d.textContent), links: dds.every(d => d.querySelector('a')),
+                fluchten: new Set(dds.map(d => Math.round(d.getBoundingClientRect().left))).size === 1,
+                klein: parseFloat(getComputedStyle(dts[0]).fontSize) < parseFloat(getComputedStyle(dds[0]).fontSize),
+                gedaempft: getComputedStyle(dts[0]).color === getComputedStyle(meta).color,
+                kapsel: !!dl.querySelector('.badge') };
+  const demo = document.querySelector('nav[data-level="3"] section[data-demo]'), echt = demo.previousElementSibling;
+  const marke = demo.querySelector('header .badge');
+  const stil = { rahmen: getComputedStyle(demo).borderTopStyle, echt: getComputedStyle(echt).borderTopStyle, wort: marke && marke.textContent,
+                 art: marke && marke.dataset.variant, deckkraft: getComputedStyle(demo).opacity,
+                 text: getComputedStyle(demo.querySelector('.workspace-tree button')).opacity,
+                 eintrag: getComputedStyle(document.querySelector('.workspace-item[data-demo]')).outlineStyle,
+                 eintragWort: document.querySelector('.workspace-item[data-demo] .badge').textContent };
+  return { alle, gefiltert, leer, art, stil };
+})()"""
+
+
+def nachtrag_t16(r: Report, b: Browser, basis: str) -> None:
+    """T-16 (UnderDoc): the page picker in the block menu filters, embedding kinds line up quietly, a demo group is marked."""
+    s = b.seite(1280, 900)
+    s.geh(f"{basis}/blocks.html?pack=vega&theme=light&lang=de")
+    w = s.js(NACHTRAG_T16)
+    s.sende("Page.close")
+    r.check("Seitenwahl im Menü des Griffs: Tippen filtert die Liste (5 Seiten, „strom“ lässt eine, Unsinn keine)",
+            w["alle"] == 5 and w["gefiltert"] == ["Stromversorgung"] and w["leer"] == 0, str(w))
+    a = w["art"]
+    r.check("Art-Wort im Fakten-Panel: Block, Teil, Abschnitt, Wert als gedämpfter Schlüssel, kleiner als der Eintrag, Einträge fluchten, keine Kapsel",
+            a["worte"] == ["Block", "Teil", "Abschnitt", "Wert"] and a["links"] and a["fluchten"] and a["klein"] and a["gedaempft"] and not a["kapsel"], str(a))
+    st = w["stil"]
+    r.check("Demo-Gruppe: gestrichelter Rahmen (die echte Gruppe nicht), das Wort „Demo“ als Umriss-Kapsel, Inhalt nicht gedämpft; derselbe Eintrag in der Sammlungsliste",
+            st["rahmen"] == "dashed" and st["echt"] != "dashed" and st["wort"] == "Demo" and st["art"] == "outline"
+            and st["deckkraft"] == "1" and st["text"] == "1" and st["eintrag"] == "dashed" and st["eintragWort"] == "Demo", str(st))
+
+
 FARBE_UND_FORM = """(() => {
   const st = getComputedStyle(document.documentElement);
   // Colours are compared as the browser resolves them (the layer is written as in its source, the pack minified).
@@ -2211,6 +2255,7 @@ def main() -> int:
                     sidebar_baum(r, b, basis)
                     dmb_bausteine(r, b, basis)
                     gefahrenbereich(r, b, basis)
+                    nachtrag_t16(r, b, basis)
                     anmeldung(r, b, basis)
                     handy_form(r, b, basis)
         except BrowserFehler as fehler:

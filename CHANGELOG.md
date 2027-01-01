@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Rest of UnderDoc T-16: (1) page choice in a block's handle menu — a `.command` (search field + list with the path as a
+  second line, a back button) inside the `.editor-handle` popover instead of a `select` in a row; (2) `dl[data-kinds]` in
+  the facts panel: a small muted kind word (block, part, section, value) in its own column before each embedding, no
+  badge, no second colour; (3) the demo group: `section[data-demo]` (nav3) and `.workspace-item[data-demo]` (nav2) with
+  a dashed frame and the word "Demo" as an `outline` badge in the head, content not dimmed. Examples in the blocks
+  "Arbeitsbereich: Bearbeiten" and "Arbeitsbereich: Ziehen, Neu, …"; browser check `nachtrag_t16`.
+
 - Phone form: a message (`.toaster`) inside the workspace stands above the bottom bar instead of on it, so a tap on the
   bar is never caught by it (T-30, from UnderDoc T-105).
 - Phone form of the workspace (T-30, from UnderDoc T-105): `data-form="phone"` on `.workspace` turns it, below md only,
