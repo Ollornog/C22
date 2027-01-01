@@ -2,7 +2,7 @@
 id: M-2
 type: Milestone
 title: Bausteine, die eine App gebaut hat, gehören in C22
-status: offen
+status: erledigt
 tags: [bausteine, spot]
 created: 2026-09-24
 ---
@@ -17,10 +17,9 @@ zurück, bis C22 ihn übernimmt.
 **Fertig, wenn:** jeder hier gelistete Baustein in C22 liegt, in der Galerie in jedem Zustand
 (hell, dunkel, Druck) zu sehen ist, und die App ihn nur noch über einen dünnen Adapter nutzt.
 
-**Stand (2026-11-20):** 13 von 15 Aufgaben sind erledigt. Offen sind zwei:
-
-- **T-12** (Adapter für Go-Vorlagen): wartet bewusst, bis zwei Apps dieselben Go-Helfer kopieren. Die zweite Go-App schreibt das kanonische HTML direkt und braucht die Schicht nicht.
-- **T-16** (Nachtrag von UnderDoc): drei der sieben Wünsche sind da; offen sind Seitenwahl im Blockmenü, Art-Label für Einbettungen, Gefahrenbereich mit eingetippter Bestätigung und der Stil für Demo-Gruppen (Entscheidung des PO).
+**Stand (2027-01-01):** alle Aufgaben sind erledigt. T-16 ist seit PR #195/#196 vollständig in C22 (Seitenwahl im
+Blockmenü, Art-Label, Gefahrenbereich, Demo-Gruppen); T-12 ist geschlossen (Backlog-Diät 2026-12-31, wieder öffnen, wenn eine
+zweite Go-App dieselben Helfer kopiert). Offen ist nur die Übernahme in UnderDoc (dort, nicht in C22).
 
 Neu erledigt (2026-11-20): T-17 (Stundenblatt von EightPerDay) und T-18 (Rechte von UnderDoc).
 
