@@ -3580,7 +3580,7 @@
   .workspace-nav header:where(:not(.item > header, .timeline > li > header)) > a:hover { color: var(--foreground); }
   /* An icon before the name of a column or an open collection (a lock on a private one) is as small as a label's. */
   .workspace-nav header:where(:not(.item > header, .timeline > li > header)) > :is(span, a) > svg { width: 0.8125rem; height: 0.8125rem; }
-  .workspace-nav header:where(:not(.item > header, .timeline > li > header)) > .btn { flex: none; letter-spacing: normal; text-transform: none; font-weight: var(--font-weight-semibold); }
+  .workspace-nav header:where(:not(.item > header, .timeline > li > header)) > :is(.btn, .badge) { flex: none; letter-spacing: normal; text-transform: none; font-weight: var(--font-weight-semibold); }
   .workspace-nav header:where(:not(.item > header, .timeline > li > header)) > .btn > span { display: inline; }
   .workspace-nav:is([data-step='0'], [data-step='1']) header:where(:not(.item > header, .timeline > li > header)) > .btn > span { display: none; }
   /* nav3: one section per open collection, each below a strong line. */
@@ -3592,6 +3592,18 @@
     border-radius: var(--workspace-section-head-radius);
     font-size: var(--workspace-section-head-text);
   }
+  /* A group of made-up content beside the real one (a demo collection, UnderDoc T-16): a dashed frame and the word "Demo"
+     as an outline badge in its head (markup). The content is not dimmed: it stays readable, and what marks it is the
+     line and the word, never a colour, so it holds in print too. nav2: the entry; nav3: the open collection. */
+  .workspace-nav[data-level='3'] section[data-demo] {
+    margin-top: calc(var(--spacing) * 2.5);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5);
+    border: 1px dashed var(--workspace-line, var(--border));
+    border-radius: var(--radius-md);
+  }
+  .workspace-nav[data-level='3'] section[data-demo] > header { margin-inline: calc(var(--spacing) * -1.5); }
+  .workspace-nav .workspace-item[data-demo] { outline: 1px dashed var(--workspace-line, var(--border)); outline-offset: -1px; }
+  .workspace-nav .workspace-item[data-demo] > .badge { margin-inline-start: auto; }
   /* The context menu wraps the list, so it must not add a scroll level of its own. */
   .workspace-nav[data-level='3'] > div.context-menu > div:first-child { display: contents; }
 
@@ -3796,6 +3808,13 @@
   }
   .workspace-main > aside[data-drawer] dt { color: var(--muted-foreground); }
   .workspace-main > aside[data-drawer] dd { margin: 0; overflow-wrap: anywhere; }
+  /* Embeddings in the facts panel: a short quiet word before each entry (block, part, section, value) in a column of its
+     own, so the entries line up. No badge, no second colour: the word is the muted key of the list, only smaller. */
+  .workspace-main > aside[data-drawer] dl[data-kinds] {
+    grid-template-columns: calc(var(--spacing) * 16) minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .workspace-main > aside[data-drawer] dl[data-kinds] > dt { font-size: var(--text-xs); }
 
   /* Comment bubble beside a block of content: faint on hover, clear when there are comments. */
   .comment-anchor { position: relative; }

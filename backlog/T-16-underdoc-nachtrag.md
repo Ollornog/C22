@@ -2,7 +2,7 @@
 id: T-16
 type: Task
 title: Weitere Bausteinwünsche von UnderDoc (Nachtrag zum Sammeldurchgang)
-status: offen
+status: erledigt
 milestone: M-2
 tags: [underdoc, bausteine, app-workspace]
 created: 2026-11-19
@@ -36,6 +36,13 @@ Offen und hier gesammelt, weil sie das Markup von UnderDoc brauchen oder eine En
 (`blocks/data-entry/danger-zone.html`, `input[data-confirm-value]` in `c22.js`, `.card[data-variant="destructive"]`).
 Offen bleiben Seitenwahl im Blockmenü, Art-Label für Einbettungen und der Demo-Gruppen-Stil — die brauchen das Markup
 von UnderDoc.
+
+**Stand 2027-01-01 (a39-t16):** die drei offenen Punkte sind in C22 gebaut (Galerie, Block „Arbeitsbereich: Bearbeiten“ und
+„Arbeitsbereich: Ziehen, Neu, …“, Browser-Check `nachtrag_t16`). UnderDoc übernimmt: (1) statt der `setrow` mit `select`
+in `moveToHtml` ein `.command` im Popover des Griffs (Suchfeld, `role="menuitem"` je Seite mit `data-filter`, Pfad als
+`small`); (2) die Einbettungen der Fakten-Liste in ein eigenes `dl[data-kinds]` mit der Art als `dt`; (3) `(demo)` aus dem
+Namen nehmen, `section[data-demo]` bzw. `.workspace-item[data-demo]` setzen und die Kapsel `.badge[data-variant="outline"]`
+„Demo“ in den Kopf legen.
 
 ## Fertig, wenn
 
