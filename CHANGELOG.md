@@ -60,6 +60,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `.tabs` colliding. `scripts/token_file.py`; offline suite `tests/test_token_file.py`, browser check per pack (every
   token light and dark as with the full pack, foreign classes unstyled, font loads). Two mutations red.
 
+### Fixed
+
+- Browser suite: a capture could come out with a box missing (the counters example of the sidebar, a box with its own
+  layer: frame, sidebar and text blank) on a busy machine, because the compositor drew a layer whose tiles were not
+  rasterised yet. The test Chrome now starts with `--run-all-compositor-stages-before-draw`. No reference image changes.
+  The page-choice check `nachtrag_t16` also reports the state of the list items and the field when it fails.
+
 ### Changed
 
 - Contact address is now mail@ollornog.de.

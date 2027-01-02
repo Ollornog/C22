@@ -2040,6 +2040,11 @@ NACHTRAG_T16 = """(() => {
   const alle = posten().length;
   feld.value = 'strom'; feld.dispatchEvent(new Event('input', { bubbles: true }));
   const gefiltert = posten();
+  // What a red run needs to tell "the filter did not run" from "it ran and the items still measure visible" (one
+  // red run on 2027-01-01 showed all five after "strom", and nothing here could say why).
+  const befund = { init: document.getElementById('ed-pg-c').dataset.commandInitialized, sicht: document.visibilityState,
+                   eintraege: [...liste.querySelectorAll('[role=menuitem]')].map(e => e.getAttribute('aria-hidden') + ':' + getComputedStyle(e).display),
+                   eingabe: feld.value, gleich: feld === document.getElementById('ed-pg-c').querySelector('header input') };
   feld.value = 'gibtesnicht'; feld.dispatchEvent(new Event('input', { bubbles: true }));
   const leer = posten().length;
   const dl = document.querySelector('#ed-kd dl[data-kinds]'), dts = [...dl.querySelectorAll('dt')], dds = [...dl.querySelectorAll('dd')];
@@ -2056,7 +2061,7 @@ NACHTRAG_T16 = """(() => {
                  text: getComputedStyle(demo.querySelector('.workspace-tree button')).opacity,
                  eintrag: getComputedStyle(document.querySelector('.workspace-item[data-demo]')).outlineStyle,
                  eintragWort: document.querySelector('.workspace-item[data-demo] .badge').textContent };
-  return { alle, gefiltert, leer, art, stil };
+  return { alle, gefiltert, leer, art, stil, befund };
 })()"""
 
 
