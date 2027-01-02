@@ -57,6 +57,11 @@ class Browser:
                 "--font-render-hinting=none",
                 "--disable-lcd-text",
                 "--force-color-profile=srgb",
+                # A frame is drawn only once every layer in it is rasterised. Without it the compositor may draw a
+                # layer whose tiles are not ready yet as blank: on a busy machine a capture of a box with its own
+                # layer (transform-gpu) came out empty, frame and all (2027-01-01, the counters example of the
+                # sidebar on main). Two animation frames before the shot do not wait for the raster.
+                "--run-all-compositor-stages-before-draw",
                 f"--user-data-dir={self._profil}",
                 "about:blank",
             ],
